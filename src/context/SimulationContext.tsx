@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useReducer } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
 import type {
   AbmConfig,
   ActiveTab,
@@ -50,6 +50,18 @@ import {
   type RoiSavingsBreakdown,
   type RoiSimulatorInput,
 } from '../lib/engine/roiEngine';
+import {
+  applyAgentMove,
+  challengeSetup,
+  defaultProspect,
+  personalize,
+  profileFromShare,
+  readPlayParam,
+  type AgentMoveId,
+  type ChallengeId,
+  type PlayShare,
+  type ProspectProfile,
+} from '../lib/playground';
 
 interface SimulationState {
   activeTab: ActiveTab;
@@ -67,6 +79,8 @@ interface SimulationState {
   activeWriteAccounts: number;
   testAdAccountsCreated: number;
   dmpSegmentCount: number;
+  prospect: ProspectProfile;
+  challengeId: ChallengeId | null;
 }
 
 type SimulationAction =
@@ -90,10 +104,16 @@ type SimulationAction =
   | { type: 'DEPLOY_COUNTER_PLAY'; adId: string }
   | { type: 'SET_WRITE_ACCOUNTS'; count: number }
   | { type: 'CLEAR_TRACE_LOG' }
-  | { type: 'RUN_ACCESS_CALL'; callId: AccessCallId };
+  | { type: 'RUN_ACCESS_CALL'; callId: AccessCallId }
+  | { type: 'APPLY_PROSPECT'; profile: ProspectProfile }
+  | { type: 'START_CHALLENGE'; challengeId: ChallengeId }
+  | { type: 'SET_CHALLENGE'; challengeId: ChallengeId | null }
+  | { type: 'APPLY_SHARE'; share: PlayShare }
+  | { type: 'APPLY_AGENT_MOVE'; moveId: AgentMoveId };
 
 function createInitialState(): SimulationState {
   const defaultIndustry = INDUSTRY_BENCHMARK_PRESETS[0];
+  const prospect = defaultProspect();
   return {
     activeTab: 'plan',
     activeIndustryId: defaultIndustry.id,
@@ -121,6 +141,8 @@ function createInitialState(): SimulationState {
     activeWriteAccounts: 3,
     testAdAccountsCreated: 0,
     dmpSegmentCount: OPENING_DMP_SEGMENT_COUNT,
+    prospect,
+    challengeId: null,
   };
 }
 
@@ -220,6 +242,13 @@ function simulationReducer(
           apiStreamingSuppression: action.mode === 'API_NATIVE',
           crmCachedClickId: action.mode === 'API_NATIVE' ? true : state.roiInput.crmCachedClickId,
           crmSyncLagDays: action.mode === 'API_NATIVE' ? Math.min(1, state.roiInput.crmSyncLagDays) : Math.max(7, state.roiInput.crmSyncLagDays),
+        },
+        capiInput: {
+          ...state.capiInput,
+          uploadLagDays:
+            action.mode === 'API_NATIVE'
+              ? Math.min(1, state.capiInput.uploadLagDays)
+              : Math.max(7, state.capiInput.uploadLagDays),
         },
         traceEvents: appendTrace(state.traceEvents, trace),
       };
@@ -728,6 +757,122 @@ function simulationReducer(
       };
     }
 
+    case 'APPLY_PROSPECT': {
+      const next = personalize({
+        accounts: state.accounts,
+        abmConfig: state.abmConfig,
+        roiInput: state.roiInput,
+        capiInput: state.capiInput,
+        profile: action.profile,
+      });
+      return {
+        ...state,
+        prospect: next.profile,
+        activeIndustryId: next.profile.industryId,
+        accounts: next.accounts,
+        abmConfig: next.abmConfig,
+        roiInput: next.roiInput,
+        capiInput: next.capiInput,
+      };
+    }
+
+    case 'START_CHALLENGE': {
+      const setup = challengeSetup(action.challengeId);
+      return {
+        ...state,
+        challengeId: action.challengeId,
+        abmConfig: { ...state.abmConfig, mode: setup.mode },
+        roiInput: {
+          ...state.roiInput,
+          crmSyncLagDays: setup.lag,
+          apiStreamingSuppression: false,
+        },
+        capiInput: {
+          ...state.capiInput,
+          uploadLagDays: setup.lag,
+          postClickAttributionWindowDays:
+            setup.window ?? state.capiInput.postClickAttributionWindowDays,
+        },
+      };
+    }
+
+    case 'SET_CHALLENGE':
+      return { ...state, challengeId: action.challengeId };
+
+    case 'APPLY_SHARE': {
+      const profile = profileFromShare(action.share);
+      const next = personalize({
+        accounts: state.accounts,
+        abmConfig: state.abmConfig,
+        roiInput: state.roiInput,
+        capiInput: state.capiInput,
+        profile,
+      });
+      return {
+        ...state,
+        prospect: next.profile,
+        activeIndustryId: next.profile.industryId,
+        challengeId: action.share.challenge,
+        accounts: next.accounts,
+        abmConfig: {
+          ...next.abmConfig,
+          mode: action.share.mode,
+          engagementThreshold: action.share.threshold,
+        },
+        roiInput: {
+          ...next.roiInput,
+          crmSyncLagDays: action.share.lag,
+          apiStreamingSuppression: action.share.mode === 'API_NATIVE',
+        },
+        capiInput: {
+          ...next.capiInput,
+          uploadLagDays: action.share.lag,
+          postClickAttributionWindowDays: clampPostClickWindow(
+            next.capiInput.conversionType,
+            action.share.window
+          ),
+        },
+      };
+    }
+
+    case 'APPLY_AGENT_MOVE': {
+      const move = applyAgentMove(action.moveId, state.accounts, state.abmConfig, state.capiInput);
+      if (!move) return state;
+      const nextMode = move.mode ?? state.abmConfig.mode;
+      const nextLag = move.uploadLagDays ?? state.capiInput.uploadLagDays;
+      const committee = move.committeeSize ?? state.abmConfig.avgCommitteeSize;
+      const tierCounts = move.tierCounts ?? state.abmConfig.tierCounts;
+      const targetAccounts =
+        move.targetAccounts ??
+        tierCounts.TIER_1 + tierCounts.TIER_2 + tierCounts.TIER_3;
+      return {
+        ...state,
+        prospect: {
+          ...state.prospect,
+          committeeSize: committee,
+          targetAccounts,
+          monthlyBudget: state.abmConfig.monthlyBudget,
+        },
+        abmConfig: {
+          ...state.abmConfig,
+          mode: nextMode,
+          avgCommitteeSize: committee,
+          tierCounts,
+        },
+        roiInput: {
+          ...state.roiInput,
+          crmSyncLagDays: nextLag,
+          apiStreamingSuppression: nextMode === 'API_NATIVE',
+        },
+        capiInput: {
+          ...state.capiInput,
+          uploadLagDays: nextLag,
+          postClickAttributionWindowDays:
+            move.postClickWindowDays ?? state.capiInput.postClickAttributionWindowDays,
+        },
+      };
+    }
+
     default:
       return state;
   }
@@ -760,6 +905,11 @@ const SimulationContext = createContext<SimulationContextValue | null>(null);
 
 export function SimulationProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(simulationReducer, undefined, createInitialState);
+
+  useEffect(() => {
+    const share = readPlayParam(window.location.search);
+    if (share) dispatch({ type: 'APPLY_SHARE', share });
+  }, []);
 
   const stageMetrics = useMemo(
     () => calculateStageMetrics(state.accounts, state.abmConfig),

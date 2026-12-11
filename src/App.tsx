@@ -10,6 +10,8 @@ import { ApiAccessPanel } from './components/tabs/ApiAccessPanel';
 import { StepHeading } from './components/strategy/StrategyBrief';
 import { ExecutiveBrief } from './components/strategy/ExecutiveBrief';
 import { PlayableFunnel } from './components/strategy/PlayableFunnel';
+import { CustomerBench } from './components/strategy/CustomerBench';
+import { STRATEGY_CALL_URL } from './lib/siteConfig';
 import { AudienceKinds } from './components/strategy/AudienceKinds';
 
 function SimulatorShell() {
@@ -25,6 +27,7 @@ function SimulatorShell() {
         </section>
 
         <section id="accounts" className="scroll-mt-24 pb-8 space-y-6">
+          <CustomerBench />
           <PlayableFunnel />
           <Tab1AbmStateMachine part="setup" />
         </section>
@@ -84,7 +87,10 @@ function SimulatorShell() {
           Planning tool for LinkedIn account-based ads. LinkedIn rules, such as the 300-person
           list minimum, the 30-day click cookie, the 90-day upload limit, and the 30-day starting
           credit window, are labeled as rules. Dollar figures and match rates are planning
-          estimates. Nothing on this page is sent to LinkedIn.
+          estimates. Nothing on this page is sent to LinkedIn.{' '}
+          <a href={STRATEGY_CALL_URL} className="underline" target="_blank" rel="noreferrer">
+            Book a strategy call
+          </a>
         </div>
       </footer>
     </div>

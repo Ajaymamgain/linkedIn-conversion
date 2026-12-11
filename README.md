@@ -1,6 +1,6 @@
 # LinkedIn ABM plan
 
-A browser-only planner for a marketing leader running LinkedIn account-based ads. It opens as a brief, then a live account floor: who to target, which lists are large enough to run, what to sponsor, how leads are captured, which closed deals LinkedIn can credit, and what the plan is likely to return.
+A browser-only planner for a marketing leader running LinkedIn account-based ads. A prospect enters their own company, deal size, cycle, budget, and account list, then plays the funnel. A scripted guide suggests the next move. Nothing on the page calls LinkedIn or an outside model.
 
 Nothing on the page is sent to LinkedIn. There is no login and no access token.
 
@@ -33,7 +33,7 @@ The published site is [https://ajaymamgain.github.io/linkedIn-conversion/](https
 
 The plan opens on the **Enterprise SaaS** starting point: $45,000 a month, a $110,000 average deal, a 145-day sales cycle, a buying committee of 22, and 80 target accounts.
 
-1. **Brief.** The gap, the operating plan, and the LinkedIn rules, with reach, waste, match rate, and return up front. Three cases switch the model: live CRM sync, weekly lists, and a late upload.
+1. **Your company.** Pick an industry or type a company, deal size, sales cycle, monthly budget, target-account count, and buying-committee size. The funnel uses those numbers. Two challenges score the result: fix a weekly-file leak, or rescue a deal whose upload is older than 90 days. Copy a link to the plan, or print it. **Book a strategy call** uses the URL in `src/lib/siteConfig.ts`.
 2. **Funnel.** Play, pause, step, and scrub a week-by-week flow of accounts. Lists under 300 people pause. Late uploads and short credit windows branch off. Inject a visit, a Lead Gen Form, a closed deal, or a rival ad.
 3. **Audiences.** Company list, contact list, and website visitors. LinkedIn will not run or exclude a list until 300 people match. The people counts use a 70% planning estimate.
 4. **Content.** Company posts worth sponsoring.
