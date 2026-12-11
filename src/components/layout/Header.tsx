@@ -6,7 +6,7 @@ import type { ActiveTab } from '../../lib/types';
 
 const MARKETER_NAV: { id: ActiveTab; label: string }[] = [
   { id: 'plan', label: 'Brief' },
-  { id: 'accounts', label: 'Live floor' },
+  { id: 'accounts', label: 'Funnel' },
   { id: 'audiences', label: 'Audiences' },
   { id: 'content', label: 'Content' },
   { id: 'attribution', label: 'Credit' },

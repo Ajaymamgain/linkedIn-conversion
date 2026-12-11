@@ -3,9 +3,7 @@ import { useSimulation } from '../../context/SimulationContext';
 import {
   buildStrategyRecommendations,
   formatUsd,
-  operatingScenario,
   summarizeOutcomes,
-  type OperatingScenario,
 } from '../../lib/strategyBrief';
 import { scrollToSection } from '../layout/Header';
 
@@ -14,12 +12,6 @@ const TABS = [
   { id: 'plan', label: '2. Operating plan' },
   { id: 'rules', label: '3. LinkedIn rules' },
 ] as const;
-
-const SCENARIOS: { id: OperatingScenario; presetId: string; label: string }[] = [
-  { id: 'live', presetId: 'enterprise_abm', label: '1. Live CRM sync' },
-  { id: 'weekly', presetId: 'manual_agency_leak', label: '2. Weekly lists' },
-  { id: 'late', presetId: 'broken_quarterly_etl', label: '3. Late upload' },
-];
 
 export function ExecutiveBrief() {
   const { state, dispatch, stageMetrics, wastedSpend, roiSavings, capiResult } = useSimulation();
@@ -32,10 +24,6 @@ export function ExecutiveBrief() {
     capiResult,
     wastedSpend
   );
-  const scenario = operatingScenario({
-    mode: state.abmConfig.mode,
-    uploadLagDays: state.capiInput.uploadLagDays,
-  });
   const exclusion = stageMetrics.find((stage) => stage.state === 'SUPPRESSED');
   const blocked = stageMetrics.filter((stage) => stage.deliveryStatus === 'DELIVERY_BLOCKED').length;
 
@@ -172,60 +160,18 @@ export function ExecutiveBrief() {
               }}
               className="px-3.5 py-2 text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg"
             >
-              Run live CRM sync
+              Watch the funnel
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection('audiences')}
+              onClick={() => scrollToSection('accounts')}
               className="px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900"
             >
-              Review audiences →
+              Play it →
             </button>
           </div>
         </div>
       </article>
-
-      <section className="space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-              Live account floor
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Switch the operating case, then move an account. Reach, waste, and credit update
-              with the case you pick.
-            </p>
-          </div>
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start overflow-x-auto max-w-full">
-            {SCENARIOS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => dispatch({ type: 'SELECT_ROI_PRESET', presetId: item.presetId })}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap ${
-                  scenario === item.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl px-2 py-3 grid grid-cols-2 lg:grid-cols-5 lg:divide-x divide-slate-200">
-          <Strip label="Monthly budget" value={formatUsd(outcomes.monthlySpend)} />
-          <Strip label="Extra annual pipeline" value={formatUsd(outcomes.annualPipeline)} accent />
-          <Strip label="Waste avoided / year" value={formatUsd(outcomes.annualWasteAvoided)} />
-          <Strip
-            label="Accounts in market"
-            value={stageMetrics
-              .filter((stage) => stage.state !== 'SUPPRESSED')
-              .reduce((sum, stage) => sum + stage.accountCount, 0)
-              .toLocaleString()}
-          />
-          <Strip label="Credit window" value={`${capiResult.applicableLookbackDays}d`} />
-        </div>
-      </section>
     </div>
   );
 }
@@ -254,17 +200,6 @@ function Metric({
       <div className="text-[11px] text-slate-500">{label}</div>
       <div className={`mt-1 text-2xl font-semibold tracking-tight tabular-nums ${color}`}>{value}</div>
       <div className="text-[11px] text-slate-400">{note}</div>
-    </div>
-  );
-}
-
-function Strip({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <div className="px-3 py-1">
-      <div className="text-[11px] text-slate-500">{label}</div>
-      <div className={`mt-0.5 text-lg font-semibold tabular-nums ${accent ? 'text-emerald-600' : 'text-slate-900'}`}>
-        {value}
-      </div>
     </div>
   );
 }

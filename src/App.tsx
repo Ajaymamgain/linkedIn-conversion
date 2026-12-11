@@ -9,7 +9,7 @@ import { Tab4ExecutionTrace } from './components/tabs/Tab4ExecutionTrace';
 import { ApiAccessPanel } from './components/tabs/ApiAccessPanel';
 import { StepHeading } from './components/strategy/StrategyBrief';
 import { ExecutiveBrief } from './components/strategy/ExecutiveBrief';
-import { AccountFloor } from './components/strategy/AccountFloor';
+import { PlayableFunnel } from './components/strategy/PlayableFunnel';
 import { AudienceKinds } from './components/strategy/AudienceKinds';
 
 function SimulatorShell() {
@@ -25,7 +25,7 @@ function SimulatorShell() {
         </section>
 
         <section id="accounts" className="scroll-mt-24 pb-8 space-y-6">
-          <AccountFloor />
+          <PlayableFunnel />
           <Tab1AbmStateMachine part="setup" />
         </section>
 
