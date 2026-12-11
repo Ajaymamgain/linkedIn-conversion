@@ -7,7 +7,9 @@ import { Tab2CapiAttribution } from './components/tabs/Tab2CapiAttribution';
 import { Tab3OrganicAndCompetitor } from './components/tabs/Tab3OrganicAndCompetitor';
 import { Tab4ExecutionTrace } from './components/tabs/Tab4ExecutionTrace';
 import { ApiAccessPanel } from './components/tabs/ApiAccessPanel';
-import { StrategyBrief, StepHeading } from './components/strategy/StrategyBrief';
+import { StepHeading } from './components/strategy/StrategyBrief';
+import { ExecutiveBrief } from './components/strategy/ExecutiveBrief';
+import { AccountFloor } from './components/strategy/AccountFloor';
 import { AudienceKinds } from './components/strategy/AudienceKinds';
 
 function SimulatorShell() {
@@ -18,14 +20,12 @@ function SimulatorShell() {
       <Header />
 
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <section id="plan" className="scroll-mt-28 py-8 sm:py-10">
-          <StrategyBrief />
+        <section id="plan" className="scroll-mt-24 py-6 sm:py-8">
+          <ExecutiveBrief />
         </section>
 
-        <section id="accounts" className="scroll-mt-28 py-10 sm:py-12 border-t border-slate-200 space-y-6">
-          <StepHeading step="1 · Accounts" title="Who you are trying to reach">
-            Pick the accounts and the size of the buying committee. Choose whether the CRM updates LinkedIn as deals move, or a weekly file does.
-          </StepHeading>
+        <section id="accounts" className="scroll-mt-24 pb-8 space-y-6">
+          <AccountFloor />
           <Tab1AbmStateMachine part="setup" />
         </section>
 

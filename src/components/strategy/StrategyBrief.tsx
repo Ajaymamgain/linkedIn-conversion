@@ -160,8 +160,8 @@ export function StepHeading({
 }) {
   return (
     <div className="max-w-3xl pb-2">
-      <p className="text-xs font-semibold tracking-wide uppercase text-[#0A66C2]">{step}</p>
-      <h2 className="mt-1 text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900">
+      <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-slate-500">{step}</p>
+      <h2 className="mt-1 text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-slate-900">
         {title}
       </h2>
       <p className="mt-2 text-sm text-slate-600 leading-relaxed">{children}</p>

@@ -23,6 +23,17 @@ export interface StrategyOutcomes {
   attributionCoveragePct: number;
 }
 
+export type OperatingScenario = 'live' | 'weekly' | 'late';
+
+export function operatingScenario(input: {
+  mode: AbmConfig['mode'];
+  uploadLagDays: number;
+}): OperatingScenario {
+  if (input.uploadLagDays > 90) return 'late';
+  if (input.mode === 'MANUAL_AGENCY') return 'weekly';
+  return 'live';
+}
+
 export function formatUsd(value: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
