@@ -1,0 +1,6 @@
+{
+  "name": "LinkedIn ABM & Closed-Loop Attribution Simulator",
+  "description": "Interactive client-side simulator demonstrating LinkedIn Marketing APIs across ABM state machines, 300-member audience guardrails, Closed-Loop CAPI attribution windows, organic-to-paid boosting, and Ad Library intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
