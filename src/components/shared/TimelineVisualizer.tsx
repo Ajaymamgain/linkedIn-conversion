@@ -22,8 +22,8 @@ const MILESTONES = [
   { day: 0, label: 'Day 0', sub: 'Ad Click / Form' },
   { day: 30, label: 'Day 30', sub: 'Cookie Expires' },
   { day: 90, label: 'Day 90', sub: 'CRM Upload Limit' },
-  { day: 180, label: 'Day 180', sub: 'Web Goal Window' },
-  { day: 365, label: 'Day 365', sub: 'Sales Deal Window' },
+  { day: 180, label: 'Day 180', sub: 'Optional on qualified types' },
+  { day: 365, label: 'Day 365', sub: 'Optional on qualified types' },
 ];
 
 export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
@@ -41,9 +41,9 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
   const markerColor =
     result.status === 'ATTRIBUTED'
       ? '#059669'
-      : result.status === 'DEDUPLICATED_BY_INSIGHT_TAG'
+        : result.status === 'ACCEPTED_DEDUPLICATED'
         ? '#0A66C2'
-        : result.status === 'DROPPED_LOW_MATCH'
+        : result.status === 'ACCEPTED_LOW_MATCH' || result.status === 'ACCEPTED_OUTSIDE_WINDOW'
           ? '#D97706'
           : '#DC2626';
 
@@ -55,7 +55,7 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
             B2B Deal &amp; Attribution Timeline (Day 0 &ndash; Day 400)
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Tracking window:{' '}
+            Rule post-click window:{' '}
             <span className="font-mono font-semibold text-slate-800 tabular-nums">
               {result.applicableLookbackDays} days
             </span>{' '}

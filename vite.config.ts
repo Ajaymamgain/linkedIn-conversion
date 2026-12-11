@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages project site: https://ajaymamgain.github.io/linkedIn-conversion/
+    base: process.env.GITHUB_PAGES === 'true' ? '/linkedIn-conversion/' : '/',
     plugins: [
       react(),
       tailwindcss(),

@@ -61,13 +61,11 @@ export function calculateStageMetrics(
     );
 
     let deliveryStatus: StageMetrics['deliveryStatus'] = 'ACTIVE';
-    if (stage === 'SUPPRESSED') {
-      deliveryStatus =
-        estimatedMatchedMembers >= LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS
-          ? 'EXCLUDED'
-          : 'EXCLUDED';
-    } else if (estimatedMatchedMembers < LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS) {
+    if (estimatedMatchedMembers < LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS) {
+      // Inclusion and exclusion audiences both need 300 matched members before they can serve.
       deliveryStatus = 'DELIVERY_BLOCKED';
+    } else if (stage === 'SUPPRESSED') {
+      deliveryStatus = 'EXCLUDED';
     }
 
     return {

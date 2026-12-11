@@ -4,6 +4,8 @@ import { TabRoiAndFlow } from './components/tabs/TabRoiAndFlow';
 import { Tab1AbmStateMachine } from './components/tabs/Tab1AbmStateMachine';
 import { Tab2CapiAttribution } from './components/tabs/Tab2CapiAttribution';
 import { Tab3OrganicAndCompetitor } from './components/tabs/Tab3OrganicAndCompetitor';
+import { Tab4ExecutionTrace } from './components/tabs/Tab4ExecutionTrace';
+import { ApiAccessPanel } from './components/tabs/ApiAccessPanel';
 import { LINKEDIN_CONSTANTS } from './lib/engine/constants';
 
 function SimulatorShell() {
@@ -13,7 +15,11 @@ function SimulatorShell() {
 
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section 0: Executive ROI & Closed-Loop Demand Flow */}
-        <section id="roi" className="scroll-mt-24 py-8 sm:py-10">
+        <section id="access" className="scroll-mt-24 py-8 sm:py-10">
+          <ApiAccessPanel />
+        </section>
+
+        <section id="roi" className="scroll-mt-24 py-8 sm:py-10 border-t border-slate-200">
           <TabRoiAndFlow />
         </section>
 
@@ -40,6 +46,13 @@ function SimulatorShell() {
         >
           <Tab3OrganicAndCompetitor />
         </section>
+
+        <section
+          id="trace"
+          className="scroll-mt-24 py-10 sm:py-12 border-t border-slate-200"
+        >
+          <Tab4ExecutionTrace />
+        </section>
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
@@ -49,10 +62,10 @@ function SimulatorShell() {
             (no ad account login required).
           </span>
           <span className="font-mono tabular-nums">
-            Min Audience {LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS} · Cookie{' '}
-            {LINKEDIN_CONSTANTS.LI_FAT_ID_COOKIE_TTL_DAYS}d · CRM Upload Limit{' '}
-            {LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS}d · Deal Window{' '}
-            {LINKEDIN_CONSTANTS.CAPI_EXTENDED_LOOKBACK_DAYS}d
+            Min audience {LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS} · Cookie{' '}
+            {LINKEDIN_CONSTANTS.LI_FAT_ID_COOKIE_TTL_DAYS}d · Upload cutoff{' '}
+            {LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS}d · Default post-click{' '}
+            {LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS}d · API {LINKEDIN_CONSTANTS.API_VERSIONING_HEADER}
           </span>
         </div>
       </footer>

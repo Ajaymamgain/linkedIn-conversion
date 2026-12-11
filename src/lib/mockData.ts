@@ -6,6 +6,12 @@ import type {
   OrganicPost,
   TargetAccount,
 } from './types';
+import {
+  LINKEDIN_CONSTANTS,
+  adLibrarySearchPath,
+  dmpSegmentsByAccountPath,
+  memberCompanyAnalyticsPath,
+} from './engine/constants';
 import { createTraceEvent } from './engine/traceLogger';
 
 export const INITIAL_ABM_CONFIG: AbmConfig = {
@@ -199,6 +205,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
       hasFirstLastName: true,
       insightTagFiredSameEventId: false,
       conversionValue: 18500,
+      postClickAttributionWindowDays: 90,
     },
   },
   {
@@ -220,6 +227,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
       hasFirstLastName: true,
       insightTagFiredSameEventId: false,
       conversionValue: 64000,
+      postClickAttributionWindowDays: 365,
     },
   },
   {
@@ -241,14 +249,15 @@ export const CAPI_PRESETS: CapiPreset[] = [
       hasFirstLastName: true,
       insightTagFiredSameEventId: false,
       conversionValue: 92000,
+      postClickAttributionWindowDays: 365,
     },
   },
   {
     id: 'preset_210d_won',
     shortLabel: 'Day 210 · Enterprise Deal Won',
-    title: 'Day 210 Closed-Won — Valid (365-Day Sales Window)',
+    title: 'Day 210 Closed-Won — Valid when the rule is set to 365 days',
     description:
-      'Enterprise deal closes 7 months after first click and is credited under LinkedIn’s 365-day window.',
+      'PURCHASE conversion rule is explicitly set to a 365-day post-click window. The default 30-day window would accept the upload and not attribute it.',
     input: {
       daysSinceTouchpoint: 210,
       uploadLagDays: 1,
@@ -262,6 +271,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
       hasFirstLastName: true,
       insightTagFiredSameEventId: false,
       conversionValue: 148000,
+      postClickAttributionWindowDays: 365,
     },
   },
   {
@@ -269,7 +279,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
     shortLabel: 'Work Email Only · Low Match',
     title: 'Work Email Only — Low Match Warning',
     description:
-      'Only a corporate email was shared without a click ID or personal email (~25% LinkedIn match).',
+      'Only a corporate email was shared. The API still accepts the event. The ~25% figure is a simulator match estimate, not a LinkedIn statistic.',
     input: {
       daysSinceTouchpoint: 38,
       uploadLagDays: 3,
@@ -283,6 +293,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
       hasFirstLastName: false,
       insightTagFiredSameEventId: false,
       conversionValue: 24000,
+      postClickAttributionWindowDays: 90,
     },
   },
 ];
@@ -312,7 +323,7 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     authorRole: 'VP of Marketing Operations',
     headline: 'Surviving Day 30: How to prove LinkedIn ROI on 4-month enterprise deals',
     excerpt:
-      'Browser cookies disappear after 30 days, while enterprise deals close on Day 140. Saving LinkedIn click IDs in HubSpot or Salesforce restores full 365-day visibility.',
+      'The li_fat_id cookie lasts 30 days. LinkedIn keeps the click-ID mapping for 365 days if you store it. A PURCHASE rule still needs its post-click window set to 365 or the deal is accepted and not attributed.',
     publishedAgo: '4 days ago',
     format: 'Executive Text',
     impressions: 19650,
@@ -363,7 +374,7 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     authorRole: 'VP of Revenue Marketing',
     headline: 'The 90-day attribution trap: Why quarterly CRM uploads get ignored',
     excerpt:
-      'LinkedIn gives you a 365-day window to credit closed enterprise deals, but only if your CRM sends the update within 90 days of the deal closing.',
+      'A PURCHASE rule can use a 365-day post-click window, but the Conversions API still rejects the upload when conversionHappenedAt is older than 90 days.',
     publishedAgo: '11 days ago',
     format: 'Document Carousel',
     impressions: 24100,
@@ -451,7 +462,8 @@ export const INITIAL_COMPETITOR_ADS: CompetitorAd[] = [
     daysActive: 48,
     targetFunnelStage: 'IN_PIPELINE',
     estimatedSpendTier: 'Active Scale',
-    counterPlayIdea: 'Deliver Closed-Loop 365-day CAPI Attribution Proof Sheet to economic buyers.',
+    counterPlayIdea:
+      'Show economic buyers a PURCHASE conversion rule set to a 365-day post-click window. The 365-day value is a rule setting, not an automatic window.',
   },
   {
     id: 'comp_6',
@@ -473,30 +485,45 @@ export function createInitialTraceEvents(): ApiTraceEvent[] {
     createTraceEvent({
       apiProduct: 'ADVERTISING',
       method: 'GET',
-      endpoint: '/rest/adAnalytics?q=analytics&pivot=MEMBER_COMPANY&timeGranularity=MONTHLY',
+      endpoint: memberCompanyAnalyticsPath(),
       policyStatus: 'PASS',
       httpStatus: 200,
-      summary: 'Hydrated 30-day buying-committee engagement telemetry across 86 target accounts.',
+      summary:
+        'Read member-company analytics for the example ad account. Demographic pivots need at least 3 events per company and can include companies you did not target.',
       timestampOverride: new Date(base - 1000 * 60 * 6).toISOString(),
       payload: {
         pivot: 'MEMBER_COMPANY',
-        fields: ['impressions', 'clicks', 'totalEngagements', 'landingPageClicks'],
-        dateRange: { start: { year: 2026, month: 11, day: 10 } },
-        accountsEvaluated: 86,
+        timeGranularity: 'ALL',
+        fields: [
+          'impressions',
+          'clicks',
+          'landingPageClicks',
+          'reactions',
+          'shares',
+          'costInLocalCurrency',
+          'pivotValues',
+        ],
+        dateRange: {
+          start: { year: 2026, month: 11, day: 1 },
+          end: { year: 2026, month: 12, day: 11 },
+        },
+        accounts: [LINKEDIN_CONSTANTS.EXAMPLE_AD_ACCOUNT_URN],
       },
     }),
     createTraceEvent({
       apiProduct: 'MATCHED_AUDIENCES',
       method: 'GET',
-      endpoint: '/rest/dmpSegments?q=account&account=urn:li:sponsoredAccount:50819204',
-      policyStatus: 'BLOCKED',
+      endpoint: dmpSegmentsByAccountPath(),
+      policyStatus: 'PASS',
       httpStatus: 200,
-      summary: 'Guardrail detected IN_PIPELINE segment (63 matched members) below 300-member delivery floor.',
+      summary:
+        'GET succeeds. On the Enterprise SaaS opening plan the in-pipeline audience is about 92 matched members, under the 300-member floor, so Campaign Manager will not deliver it. That floor is not an HTTP error. The 92 figure uses the simulator 70% match assumption.',
       timestampOverride: new Date(base - 1000 * 60 * 4).toISOString(),
       payload: {
+        q: 'account',
+        account: LINKEDIN_CONSTANTS.EXAMPLE_AD_ACCOUNT_URN,
         segmentUrn: 'urn:li:dmpSegment:4019283',
-        segmentName: 'ABM_Stage_3_In_Pipeline',
-        estimatedMatchedMembers: 63,
+        simulatorEstimatedMatchedMembers: 92,
         platformMinimum: 300,
         deliveryStatus: 'DELIVERY_BLOCKED',
       },
@@ -504,10 +531,11 @@ export function createInitialTraceEvents(): ApiTraceEvent[] {
     createTraceEvent({
       apiProduct: 'AD_LIBRARY',
       method: 'GET',
-      endpoint: '/rest/adLibrary?q=criteria&advertisers=VectraOps,DataForgeAI,CloudPulse',
+      endpoint: adLibrarySearchPath('VectraOps'),
       policyStatus: 'PASS',
       httpStatus: 200,
-      summary: 'Synced 6 active competitor creatives from LinkedIn Ad Library (3 sustained winners >45d).',
+      summary:
+        'Ad Library search is one advertiser per request, research-only, and read-only. Repeat the call for DataForge AI and CloudPulse. count max is 25.',
       timestampOverride: new Date(base - 1000 * 60 * 2).toISOString(),
       payload: {
         advertisersTracked: ['VectraOps', 'DataForge AI', 'CloudPulse'],

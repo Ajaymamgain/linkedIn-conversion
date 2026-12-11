@@ -238,7 +238,7 @@ export function Tab1AbmStateMachine() {
             />
             <div className="flex justify-between text-[11px] font-mono text-slate-400 tabular-nums">
               <span>6</span>
-              <span>Match Rate: 70%</span>
+              <span>Simulator match assumption: 70%</span>
               <span>40</span>
             </div>
           </div>
@@ -312,7 +312,7 @@ export function Tab1AbmStateMachine() {
                   {LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS}
                 </span>{' '}
                 matched decision-makers in an audience before ads can serve (Accounts &times;
-                Buying Committee &times; ~70% LinkedIn match). Add more target accounts, broaden
+                Buying Committee &times; a 70% simulator match assumption). Add more target accounts, broaden
                 job titles, or combine smaller stages.
               </p>
             </div>
@@ -407,7 +407,7 @@ export function Tab1AbmStateMachine() {
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-slate-500">Matched (70%)</div>
+                      <div className="text-[11px] text-slate-500">Matched (simulator 70%)</div>
                       <div
                         className={`mt-0.5 font-mono text-2xl font-semibold tabular-nums ${
                           isBlocked ? 'text-amber-700' : 'text-slate-900'
@@ -419,7 +419,7 @@ export function Tab1AbmStateMachine() {
                   </div>
 
                   {/* 300-Member Floor Progress Bar */}
-                  {!isSuppressed && (
+                  {(isBlocked || !isSuppressed) && (
                     <div className="mt-4 space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono tabular-nums">
                         <span>300-member floor</span>
@@ -443,6 +443,7 @@ export function Tab1AbmStateMachine() {
                     status={stage.deliveryStatus}
                     matchedMembers={stage.estimatedMatchedMembers}
                     deficit={stage.deficitToFloor}
+                    exclusion={stage.state === 'SUPPRESSED'}
                   />
                 </div>
               </div>
@@ -468,7 +469,8 @@ export function Tab1AbmStateMachine() {
                 <span className="font-mono tabular-nums">
                   {wastedSpend.averageLagDays} days
                 </span>{' '}
-                after closing. Automated CRM syncing stops spend immediately.
+                after closing. Automated CRM syncing stops spend immediately. These dollar
+                figures are a simulator estimate. LinkedIn does not calculate lag waste.
               </p>
             </div>
 
@@ -736,7 +738,7 @@ export function Tab1AbmStateMachine() {
             </span>
           </div>
           <span className="font-mono tabular-nums hidden sm:inline">
-            Avg Match: 70% · Min Audience: 300
+            Simulator match assumption: 70% · Min audience: 300
           </span>
         </div>
       </section>

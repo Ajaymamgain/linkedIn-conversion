@@ -30,7 +30,17 @@ import {
 } from '../lib/engine/abmEngine';
 import { evaluateCapiSimulation } from '../lib/engine/capiEngine';
 import { createTraceEvent, evaluateDevTierWriteGuard } from '../lib/engine/traceLogger';
-import { LINKEDIN_CONSTANTS, STAGE_METADATA } from '../lib/engine/constants';
+import { OPENING_DMP_SEGMENT_COUNT, planAccessCall, type AccessCallId } from '../lib/engine/apiAccess';
+import {
+  LINKEDIN_CONSTANTS,
+  STAGE_METADATA,
+  adLibrarySearchPath,
+  clampPostClickWindow,
+  companySegmentPath,
+  creativesCollectionPath,
+  leadFormResponsesPath,
+  memberCompanyAnalyticsPath,
+} from '../lib/engine/constants';
 import {
   INDUSTRY_BENCHMARK_PRESETS,
   INITIAL_ROI_INPUT,
@@ -54,6 +64,8 @@ interface SimulationState {
   competitorAds: CompetitorAd[];
   traceEvents: ApiTraceEvent[];
   activeWriteAccounts: number;
+  testAdAccountsCreated: number;
+  dmpSegmentCount: number;
 }
 
 type SimulationAction =
@@ -76,12 +88,13 @@ type SimulationAction =
   | { type: 'PROMOTE_ORGANIC_POST'; postId: string }
   | { type: 'DEPLOY_COUNTER_PLAY'; adId: string }
   | { type: 'SET_WRITE_ACCOUNTS'; count: number }
-  | { type: 'CLEAR_TRACE_LOG' };
+  | { type: 'CLEAR_TRACE_LOG' }
+  | { type: 'RUN_ACCESS_CALL'; callId: AccessCallId };
 
 function createInitialState(): SimulationState {
   const defaultIndustry = INDUSTRY_BENCHMARK_PRESETS[0];
   return {
-    activeTab: 'roi',
+    activeTab: 'access',
     activeIndustryId: defaultIndustry.id,
     abmConfig: {
       ...defaultIndustry.abmConfig,
@@ -105,11 +118,40 @@ function createInitialState(): SimulationState {
     competitorAds: INITIAL_COMPETITOR_ADS.map((c) => ({ ...c })),
     traceEvents: createInitialTraceEvents(),
     activeWriteAccounts: 3,
+    testAdAccountsCreated: 0,
+    dmpSegmentCount: OPENING_DMP_SEGMENT_COUNT,
   };
 }
 
 function appendTrace(events: ApiTraceEvent[], next: ApiTraceEvent): ApiTraceEvent[] {
   return [next, ...events].slice(0, 150);
+}
+
+function devTierBlocksWrite(
+  state: SimulationState,
+  devGuard: ReturnType<typeof evaluateDevTierWriteGuard>,
+  trace: Omit<Parameters<typeof createTraceEvent>[0], 'policyStatus' | 'httpStatus' | 'summary'> & {
+    summary: string;
+  }
+): SimulationState | null {
+  if (devGuard.allowed) return null;
+  return {
+    ...state,
+    traceEvents: appendTrace(
+      state.traceEvents,
+      createTraceEvent({
+        ...trace,
+        policyStatus: 'BLOCKED',
+        httpStatus: 403,
+        summary: `${devGuard.message} Write not applied.`,
+        response: {
+          status: 403,
+          message: devGuard.message,
+          note: 'LinkedIn does not publish a specific error code for exceeding the Development edit list. This dry run returns 403 and leaves local state unchanged.',
+        },
+      })
+    ),
+  };
 }
 
 function simulationReducer(
@@ -155,19 +197,18 @@ function simulationReducer(
     case 'SET_ABM_MODE': {
       const nextConfig: AbmConfig = { ...state.abmConfig, mode: action.mode };
       const trace = createTraceEvent({
-        apiProduct: 'MATCHED_AUDIENCES',
-        method: 'PUT',
-        endpoint: '/rest/dmpSegments/orchestrationMode',
+        apiProduct: 'SIMULATOR',
+        method: 'GET',
+        endpoint: '(no LinkedIn request)',
         policyStatus: 'PASS',
         httpStatus: 200,
         summary:
           action.mode === 'API_NATIVE'
-            ? 'Switched to API-Native Real-Time State Machine (streaming DMP mutations enabled).'
-            : 'Switched to Manual Agency Workflow (weekly CSV batch uploads, 7-day exclusion lag).',
+            ? 'Simulator mode: audience edits are applied immediately, modeled as DMP company batch updates.'
+            : 'Simulator mode: audience edits wait for a weekly list upload. LinkedIn has no weekly-CSV API; the upload is modeled as POST /dmpSegments/{id}/companies.',
         payload: {
           mode: action.mode,
-          streamingDmpEnabled: action.mode === 'API_NATIVE',
-          manualCsvCycleDays: action.mode === 'MANUAL_AGENCY' ? 7 : 0,
+          note: 'This control is local. It does not call LinkedIn.',
         },
       });
       return {
@@ -227,12 +268,12 @@ function simulationReducer(
         monthlyBudget: nextRoi.monthlyAdSpend,
       };
       const trace = createTraceEvent({
-        apiProduct: 'ADVERTISING',
-        method: 'POST',
-        endpoint: '/rest/adAnalytics/roiProjection',
-        policyStatus: nextRoi.crmSyncLagDays > 90 ? 'BLOCKED' : 'PASS',
-        httpStatus: nextRoi.crmSyncLagDays > 90 ? 400 : 200,
-        summary: `Loaded ROI scenario "${preset.label}" ($${nextRoi.monthlyAdSpend.toLocaleString()}/mo spend, ${nextRoi.salesCycleDays}d sales cycle, ${nextRoi.crmSyncLagDays}d sync lag).`,
+        apiProduct: 'SIMULATOR',
+        method: 'GET',
+        endpoint: '(no LinkedIn request)',
+        policyStatus: 'PASS',
+        httpStatus: 200,
+        summary: `Simulator scenario "${preset.label}" ($${nextRoi.monthlyAdSpend.toLocaleString()}/mo spend, ${nextRoi.salesCycleDays}d sales cycle, ${nextRoi.crmSyncLagDays}d sync lag). ROI figures are estimates, not an Ads API response.`,
         payload: {
           scenario: preset.id,
           mode: preset.mode,
@@ -267,6 +308,7 @@ function simulationReducer(
       if (!target) return state;
 
       const mutation = applyEngagementIncrement(target, state.abmConfig);
+
       const updatedAccounts = state.accounts.map((a) =>
         a.id === action.accountId ? mutation.updatedAccount : a
       );
@@ -276,27 +318,22 @@ function simulationReducer(
         trace = createTraceEvent({
           apiProduct: 'MATCHED_AUDIENCES',
           method: 'POST',
-          endpoint: `/rest/dmpSegments/${STAGE_METADATA.ENGAGED.segmentUrn}/companies`,
-          policyStatus: devGuard.allowed ? 'PASS' : 'BLOCKED',
-          httpStatus: devGuard.allowed ? 202 : 403,
-          summary: devGuard.allowed
-            ? mutation.actionSummary
-            : `${devGuard.message} (${target.name} promotion halted).`,
+          endpoint: companySegmentPath(STAGE_METADATA.ENGAGED.segmentId),
+          policyStatus: 'PASS',
+          httpStatus: 201,
+          summary: mutation.actionSummary,
+          headers: { 'X-RestLi-Method': 'BATCH_CREATE' },
           payload: {
-            accountName: target.name,
-            domain: target.domain,
-            pivotSource: 'MEMBER_COMPANY',
-            engagements30d: mutation.updatedAccount.engagements30d,
-            threshold: state.abmConfig.engagementThreshold,
-            transition: `${mutation.previousState} -> ENGAGED`,
-            devTierWriteAccounts: state.activeWriteAccounts,
+            elements: [{ action: 'ADD', companyName: target.name }],
+            note: 'Company DMP streaming uses BATCH_CREATE. Matched Audiences Default allows this. The Advertising Development 5-account edit cap does not apply.',
           },
+          response: { elements: [{ status: 201 }] },
         });
       } else {
         trace = createTraceEvent({
           apiProduct: 'ADVERTISING',
           method: 'GET',
-          endpoint: '/rest/adAnalytics?q=analytics&pivot=MEMBER_COMPANY',
+          endpoint: memberCompanyAnalyticsPath(),
           policyStatus: mutation.queuedForManualCsv ? 'BLOCKED' : 'PASS',
           httpStatus: 200,
           summary: mutation.actionSummary,
@@ -322,34 +359,62 @@ function simulationReducer(
       if (!target) return state;
 
       const mutation = applyLeadGenFormSubmission(target, state.abmConfig);
+      const leadUrn = 'urn:li:leadGenFormResponse:8f7356abcd9-8d5c-49ca-931b-513123abc9-4';
       const updatedAccounts = state.accounts.map((a) =>
         a.id === action.accountId ? mutation.updatedAccount : a
       );
 
-      const trace = createTraceEvent({
+      const leadTrace = createTraceEvent({
         apiProduct: 'LEAD_SYNC',
-        method: 'POST',
-        endpoint: '/rest/leadFormResponses/webhook',
-        policyStatus: mutation.queuedForManualCsv || !devGuard.allowed ? 'BLOCKED' : 'PASS',
-        httpStatus: !devGuard.allowed ? 403 : 201,
-        summary: devGuard.allowed
-          ? mutation.actionSummary
-          : `${devGuard.message} (Lead Sync promotion queued).`,
+        method: 'GET',
+        endpoint: leadFormResponsesPath(),
+        policyStatus: 'PASS',
+        httpStatus: 200,
+        summary: `${mutation.actionSummary} Lead Sync Standard allows this read with r_marketing_leadgen_automation. rw_ads cannot read it.`,
         payload: {
-          leadGenFormResponseUrn: `urn:li:fs_leadGenFormResponse:${Math.floor(1000000000 + Math.random() * 899999999)}`,
-          accountName: target.name,
-          domain: target.domain,
-          capturedIdentifiers: ['LEAD_GEN_FORM_RESPONSE_URN', 'LINKEDIN_FIRST_PARTY_ADS_TRACKING_UUID'],
-          transition: mutation.queuedForManualCsv
-            ? `${mutation.previousState} (Pending CSV -> IN_PIPELINE)`
-            : `${mutation.previousState} -> IN_PIPELINE`,
+          requiredScope: 'r_marketing_leadgen_automation',
+          owner: LINKEDIN_CONSTANTS.EXAMPLE_AD_ACCOUNT_URN,
+          leadType: 'SPONSORED',
+        },
+        response: {
+          elements: [
+            {
+              id: leadUrn,
+              leadType: 'SPONSORED',
+              owner: { sponsoredAccount: LINKEDIN_CONSTANTS.EXAMPLE_AD_ACCOUNT_URN },
+            },
+          ],
         },
       });
+      const audienceTrace = mutation.queuedForManualCsv
+        ? createTraceEvent({
+            apiProduct: 'SIMULATOR',
+            method: 'POST',
+            endpoint: '(queued locally until the weekly company batch)',
+            policyStatus: 'PASS',
+            httpStatus: 200,
+            summary:
+              'Manual mode holds the company add until the weekly batch. Matched Audiences Default would accept POST /dmpSegments/{id}/companies. This is not a tier block.',
+            payload: { elements: [{ action: 'ADD', companyName: target.name }] },
+            response: { queued: true },
+          })
+        : createTraceEvent({
+            apiProduct: 'MATCHED_AUDIENCES',
+            method: 'POST',
+            endpoint: companySegmentPath(STAGE_METADATA.IN_PIPELINE.segmentId),
+            policyStatus: 'PASS',
+            httpStatus: 201,
+            headers: { 'X-RestLi-Method': 'BATCH_CREATE' },
+            summary:
+              'Added the account to the in-pipeline company segment. Delivery still waits until 300 members match.',
+            payload: { elements: [{ action: 'ADD', companyName: target.name }] },
+            response: { elements: [{ status: 201 }] },
+          });
 
       return {
         ...state,
         accounts: updatedAccounts,
-        traceEvents: appendTrace(state.traceEvents, trace),
+        traceEvents: appendTrace(appendTrace(state.traceEvents, leadTrace), audienceTrace),
       };
     }
 
@@ -363,27 +428,28 @@ function simulationReducer(
       );
 
       const trace = createTraceEvent({
-        apiProduct: 'MATCHED_AUDIENCES',
-        method: state.abmConfig.mode === 'API_NATIVE' ? 'DELETE' : 'POST',
+        apiProduct: state.abmConfig.mode === 'API_NATIVE' ? 'MATCHED_AUDIENCES' : 'SIMULATOR',
+        method: 'POST',
         endpoint:
           state.abmConfig.mode === 'API_NATIVE'
-            ? `/rest/dmpSegments/${STAGE_METADATA.SUPPRESSED.segmentUrn}/exclusions`
-            : '/manual/weekly-csv-suppression-queue',
-        policyStatus:
-          state.abmConfig.mode === 'MANUAL_AGENCY' || !devGuard.allowed
-            ? 'BLOCKED'
-            : 'PASS',
-        httpStatus: !devGuard.allowed ? 403 : state.abmConfig.mode === 'API_NATIVE' ? 202 : 202,
-        summary: devGuard.allowed
-          ? mutation.actionSummary
-          : `${devGuard.message} (Suppression skipped).`,
+            ? companySegmentPath(STAGE_METADATA.SUPPRESSED.segmentId)
+            : '(queued locally until the weekly company batch)',
+        policyStatus: 'PASS',
+        httpStatus: state.abmConfig.mode === 'API_NATIVE' ? 201 : 200,
+        headers:
+          state.abmConfig.mode === 'API_NATIVE'
+            ? { 'X-RestLi-Method': 'BATCH_CREATE' }
+            : undefined,
+        summary: mutation.actionSummary,
         payload: {
-          accountName: target.name,
+          elements: [{ action: 'ADD', companyName: target.name }],
           crmStage: action.stage,
-          dealValueUsd: target.dealValue,
-          evictionMode: state.abmConfig.mode,
-          immediateExclusionApplied: state.abmConfig.mode === 'API_NATIVE' && devGuard.allowed,
+          note: 'Exclusion is a company audience used as a campaign exclusion. It must reach 300 matched members before LinkedIn will apply it. There is no /exclusions subresource.',
         },
+        response:
+          state.abmConfig.mode === 'API_NATIVE'
+            ? { elements: [{ status: 201 }] }
+            : { queuedUntilWeeklyCompanyBatch: true },
       });
 
       return {
@@ -398,17 +464,25 @@ function simulationReducer(
       const trace = createTraceEvent({
         apiProduct: 'MATCHED_AUDIENCES',
         method: 'POST',
-        endpoint: '/rest/dmpSegments/batchCsvUpload',
+        endpoint: companySegmentPath(STAGE_METADATA.ENGAGED.segmentId),
         policyStatus: 'PASS',
-        httpStatus: 202,
+        httpStatus: 201,
+        headers: { 'X-RestLi-Method': 'BATCH_CREATE' },
         summary:
           syncedCount > 0
             ? `Weekly manual CSV batch processed: synced ${syncedCount} queued account stage transition${syncedCount > 1 ? 's' : ''}.`
             : 'Weekly manual CSV batch executed: 0 pending account transitions in queue.',
         payload: {
-          batchType: 'WEEKLY_MANUAL_CSV',
+          elements: state.accounts
+            .filter((account) => account.pendingManualState)
+            .map((account) => ({ action: 'ADD', companyName: account.name })),
           accountsUpdated: syncedCount,
-          processingSlaHours: 48,
+          note: 'Campaign Manager CSV uploads are a separate UI path (up to 300,000 rows). The API streams company rows with BATCH_CREATE. Matched Audiences Default allows this call.',
+        },
+        response: {
+          elements: state.accounts
+            .filter((account) => account.pendingManualState)
+            .map(() => ({ status: 201 })),
         },
       });
       return {
@@ -434,12 +508,18 @@ function simulationReducer(
       };
     }
 
-    case 'UPDATE_CAPI_INPUT':
+    case 'UPDATE_CAPI_INPUT': {
+      const nextInput = { ...state.capiInput, ...action.patch };
+      nextInput.postClickAttributionWindowDays = clampPostClickWindow(
+        nextInput.conversionType,
+        nextInput.postClickAttributionWindowDays
+      );
       return {
         ...state,
         activePresetId: null,
-        capiInput: { ...state.capiInput, ...action.patch },
+        capiInput: nextInput,
       };
+    }
 
     case 'SELECT_CAPI_PRESET': {
       const preset = CAPI_PRESETS.find((p) => p.id === action.presetId);
@@ -449,13 +529,9 @@ function simulationReducer(
         apiProduct: 'CAPI',
         method: 'POST',
         endpoint: '/rest/conversionEvents',
-        policyStatus:
-          result.status === 'ATTRIBUTED' ||
-          result.status === 'DEDUPLICATED_BY_INSIGHT_TAG'
-            ? 'PASS'
-            : 'BLOCKED',
+        policyStatus: result.ingestionStatus === 'ACCEPTED' ? 'PASS' : 'BLOCKED',
         httpStatus: result.httpStatus,
-        summary: `Preset "${preset.shortLabel}" evaluated: ${result.status} (Match ~${result.estimatedMatchProbability}%, Health ${result.signalHealthScore}/100).`,
+        summary: `Preset "${preset.shortLabel}" → ${result.status} (HTTP ${result.httpStatus}). Match ~${result.estimatedMatchProbability}% and health ${result.signalHealthScore}/100 are simulator estimates.`,
         payload: result.generatedPayload as unknown as Record<string, unknown>,
       });
       return {
@@ -472,13 +548,9 @@ function simulationReducer(
         apiProduct: 'CAPI',
         method: 'POST',
         endpoint: '/rest/conversionEvents',
-        policyStatus:
-          result.status === 'ATTRIBUTED' ||
-          result.status === 'DEDUPLICATED_BY_INSIGHT_TAG'
-            ? 'PASS'
-            : 'BLOCKED',
+        policyStatus: result.ingestionStatus === 'ACCEPTED' ? 'PASS' : 'BLOCKED',
         httpStatus: result.httpStatus,
-        summary: `Dispatched ${state.capiInput.conversionType} on Day ${state.capiInput.daysSinceTouchpoint} (Lag ${state.capiInput.uploadLagDays}d) -> ${result.status}.`,
+        summary: `POST /rest/conversionEvents for ${state.capiInput.conversionType} on day ${state.capiInput.daysSinceTouchpoint} (upload lag ${state.capiInput.uploadLagDays}d) → ${result.status}.`,
         payload: {
           verdict: result.status,
           estimatedMatchProbability: result.estimatedMatchProbability,
@@ -500,36 +572,54 @@ function simulationReducer(
       if (!post) return state;
 
       const campaignUrn = `urn:li:sponsoredCampaign:8841${post.id.replace('post_', '0')}`;
+      const encodedPost = encodeURIComponent(post.urn);
+      const blocked = devTierBlocksWrite(state, devGuard, {
+        apiProduct: 'ADVERTISING',
+        method: 'POST',
+        endpoint: creativesCollectionPath(),
+        summary: `Sponsor ${post.urn}`,
+        payload: {
+          content: { reference: post.urn },
+          campaign: campaignUrn,
+          intendedStatus: 'DRAFT',
+        },
+      });
+      if (blocked) return blocked;
+
       const updatedPosts = state.organicPosts.map((p) =>
         p.id === action.postId
           ? { ...p, promoted: true, sponsoredCampaignUrn: campaignUrn }
           : p
       );
 
-      const trace = createTraceEvent({
+      const readTrace = createTraceEvent({
         apiProduct: 'COMMUNITY',
+        method: 'GET',
+        endpoint: `/rest/posts/${encodedPost}`,
+        policyStatus: 'PASS',
+        httpStatus: 200,
+        summary: `Read organic post before sponsoring it (${post.engagementRate.toFixed(2)}% engagement, simulator threshold ${state.organicThreshold}%).`,
+        payload: { postUrn: post.urn, author: post.author },
+      });
+      const writeTrace = createTraceEvent({
+        apiProduct: 'ADVERTISING',
         method: 'POST',
-        endpoint: '/rest/adCreatives?action=sponsorOrganicPost',
-        policyStatus: devGuard.allowed ? 'PASS' : 'BLOCKED',
-        httpStatus: devGuard.allowed ? 201 : 403,
-        summary: devGuard.allowed
-          ? `Promoted "${post.headline.slice(0, 48)}..." (${post.engagementRate.toFixed(2)}% ER) to Thought Leader Ad.`
-          : `${devGuard.message} (Thought Leader Ad sponsorship halted).`,
+        endpoint: creativesCollectionPath(),
+        policyStatus: 'PASS',
+        httpStatus: 201,
+        summary: `Created a draft creative referencing ${post.urn}. The Creatives API lives at /rest/adAccounts/{id}/creatives. There is no sponsorOrganicPost action.`,
         payload: {
-          sourceUgcPostUrn: post.urn,
-          author: post.author,
-          engagementRatePct: post.engagementRate,
-          thresholdPct: state.organicThreshold,
-          targetCampaignUrn: campaignUrn,
-          adFormat: 'THOUGHT_LEADER_AD',
-          intendedStatus: 'ACTIVE',
+          content: { reference: post.urn },
+          campaign: campaignUrn,
+          intendedStatus: 'DRAFT',
         },
+        response: { status: 201, 'x-restli-id': 'urn:li:sponsoredCreative:8841001' },
       });
 
       return {
         ...state,
-        organicPosts: devGuard.allowed ? updatedPosts : state.organicPosts,
-        traceEvents: appendTrace(state.traceEvents, trace),
+        organicPosts: updatedPosts,
+        traceEvents: appendTrace(appendTrace(state.traceEvents, readTrace), writeTrace),
       };
     }
 
@@ -537,32 +627,57 @@ function simulationReducer(
       const ad = state.competitorAds.find((a) => a.id === action.adId);
       if (!ad) return state;
 
+      const blocked = devTierBlocksWrite(state, devGuard, {
+        apiProduct: 'ADVERTISING',
+        method: 'POST',
+        endpoint: creativesCollectionPath(),
+        summary: `Draft a counter creative after reading ${ad.competitor} in the Ad Library`,
+        payload: {
+          content: { reference: 'urn:li:share:6778045555198214144' },
+          campaign: 'urn:li:sponsoredCampaign:360035215',
+          intendedStatus: 'DRAFT',
+        },
+      });
+      if (blocked) return blocked;
+
       const updatedAds = state.competitorAds.map((a) =>
         a.id === action.adId ? { ...a, counterDeployed: true } : a
       );
 
-      const trace = createTraceEvent({
+      const readTrace = createTraceEvent({
         apiProduct: 'AD_LIBRARY',
-        method: 'POST',
-        endpoint: '/rest/adCreatives/counterCampaignDraft',
-        policyStatus: devGuard.allowed ? 'PASS' : 'BLOCKED',
-        httpStatus: devGuard.allowed ? 201 : 403,
-        summary: devGuard.allowed
-          ? `Counter-creative queued against ${ad.competitor} (${ad.daysActive}d active ${ad.format}) targeting ${ad.targetFunnelStage} segment.`
-          : `${devGuard.message} (Counter-campaign draft blocked).`,
+        method: 'GET',
+        endpoint: adLibrarySearchPath(ad.competitor),
+        policyStatus: 'PASS',
+        httpStatus: 200,
+        summary: `Ad Library is read-only and limited to approved research use. This search is one advertiser (${ad.competitor}), not a write.`,
         payload: {
-          competitor: ad.competitor,
-          sourceAdLibraryId: ad.adLibraryId,
-          competitorDaysActive: ad.daysActive,
-          targetSegmentUrn: STAGE_METADATA[ad.targetFunnelStage].segmentUrn,
-          counterPlayStrategy: ad.counterPlayIdea,
+          advertiser: ad.competitor,
+          daysActive: ad.daysActive,
+          format: ad.format,
         },
+      });
+      const writeTrace = createTraceEvent({
+        apiProduct: 'ADVERTISING',
+        method: 'POST',
+        endpoint: creativesCollectionPath(),
+        policyStatus: 'PASS',
+        httpStatus: 201,
+        summary: `Draft creative in your own ad account, informed by the ${ad.competitor} ad (${ad.daysActive} days active). The Ad Library API cannot create ads.`,
+        payload: {
+          content: { reference: 'urn:li:share:6778045555198214144' },
+          campaign: 'urn:li:sponsoredCampaign:360035215',
+          intendedStatus: 'DRAFT',
+          counterPlayStrategy: ad.counterPlayIdea,
+          exclusionOrInclusionSegment: STAGE_METADATA[ad.targetFunnelStage].segmentUrn,
+        },
+        response: { status: 201, 'x-restli-id': 'urn:li:sponsoredCreative:8841002' },
       });
 
       return {
         ...state,
-        competitorAds: devGuard.allowed ? updatedAds : state.competitorAds,
-        traceEvents: appendTrace(state.traceEvents, trace),
+        competitorAds: updatedAds,
+        traceEvents: appendTrace(appendTrace(state.traceEvents, readTrace), writeTrace),
       };
     }
 
@@ -570,16 +685,17 @@ function simulationReducer(
       const count = Math.max(1, Math.min(10, action.count));
       const guard = evaluateDevTierWriteGuard(count);
       const trace = createTraceEvent({
-        apiProduct: 'ADVERTISING',
+        apiProduct: 'SIMULATOR',
         method: 'GET',
-        endpoint: '/rest/adAccounts?q=search&tier=DEVELOPMENT',
+        endpoint: '(no LinkedIn request)',
         policyStatus: guard.allowed ? 'PASS' : 'BLOCKED',
-        httpStatus: guard.allowed ? 200 : 403,
+        httpStatus: 200,
         summary: guard.message,
         payload: {
           activeWriteAccounts: count,
-          devTierLimit: LINKEDIN_CONSTANTS.DEV_TIER_WRITE_ACCOUNT_LIMIT,
-          dryRunEnforced: true,
+          devTierEditLimit: LINKEDIN_CONSTANTS.DEV_TIER_WRITE_ACCOUNT_LIMIT,
+          testAccountCreateLimit: LINKEDIN_CONSTANTS.DEV_TIER_TEST_ACCOUNT_CREATE_LIMIT,
+          note: 'Development tier is an application access level. It is not a tier query on /rest/adAccounts. HTTP 429, when it happens, means the daily application or member quota is exhausted and resets at midnight UTC. The error body is described by the X-RestLi-Error-Response header. LinkedIn does not publish a Retry-After countdown for that quota.',
         },
       });
       return {
@@ -591,6 +707,25 @@ function simulationReducer(
 
     case 'CLEAR_TRACE_LOG':
       return { ...state, traceEvents: [] };
+
+    case 'RUN_ACCESS_CALL': {
+      const plan = planAccessCall(action.callId, {
+        activeWriteAccounts: state.activeWriteAccounts,
+        testAdAccountsCreated: state.testAdAccountsCreated,
+        dmpSegmentCount: state.dmpSegmentCount,
+        capiInput: state.capiInput,
+      });
+      const traceEvents = plan.traces.reduce(
+        (events, trace) => appendTrace(events, createTraceEvent(trace)),
+        state.traceEvents
+      );
+      return {
+        ...state,
+        traceEvents,
+        testAdAccountsCreated: plan.testAdAccountsCreated ?? state.testAdAccountsCreated,
+        dmpSegmentCount: plan.dmpSegmentCount ?? state.dmpSegmentCount,
+      };
+    }
 
     default:
       return state;

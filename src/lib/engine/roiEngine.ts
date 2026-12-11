@@ -239,6 +239,8 @@ export function calculateRoiAndDemandFlow(
     hasFirstLastName: false,
     insightTagFiredSameEventId: false,
     conversionValue: roi.avgDealAcv,
+    // Manual plans leave the conversion rule on LinkedIn's 30-day default.
+    postClickAttributionWindowDays: 30,
   };
 
   const apiCapiInput: CapiSimulationInput = {
@@ -254,6 +256,8 @@ export function calculateRoiAndDemandFlow(
     hasFirstLastName: true,
     insightTagFiredSameEventId: false,
     conversionValue: roi.avgDealAcv,
+    // PURCHASE rules may be set to 365 days. A closed-loop plan does that explicitly.
+    postClickAttributionWindowDays: 365,
   };
 
   const manualEval = evaluateCapiSimulation(manualCapiInput);
@@ -262,21 +266,21 @@ export function calculateRoiAndDemandFlow(
   const manualAttributionBlockedReason =
     manualEval.status === 'REJECTED_90D_UPLOAD_LIMIT'
       ? `Rejected: Uploading CRM deals ${manualCapiInput.uploadLagDays} days late exceeds LinkedIn's 90-day limit`
-      : manualEval.status === 'OUTSIDE_LOOKBACK_WINDOW'
-        ? `Missed: Deal closed outside LinkedIn's ${manualEval.applicableLookbackDays}-day tracking window`
+      : manualEval.status === 'ACCEPTED_OUTSIDE_WINDOW'
+        ? `Accepted by the API, but the conversion rule is still on a ${manualEval.applicableLookbackDays}-day post-click window, so a day-${manualCapiInput.daysSinceTouchpoint} purchase is not attributed`
         : manualEval.cookieExpired
-          ? 'Browser cookie expired on Day 30 — relying on work emails alone only matches ~25% of LinkedIn buyers'
+          ? 'Browser cookie expired after 30 days. Simulator estimate: work email alone matches about 25% of members. That percentage is not a LinkedIn statistic.'
           : null;
 
   const manualMatchRatePct =
     manualEval.status === 'REJECTED_90D_UPLOAD_LIMIT' ||
-    manualEval.status === 'OUTSIDE_LOOKBACK_WINDOW'
+    manualEval.status === 'ACCEPTED_OUTSIDE_WINDOW'
       ? 0
       : manualEval.estimatedMatchProbability;
 
   const apiMatchRatePct =
     apiEval.status === 'REJECTED_90D_UPLOAD_LIMIT' ||
-    apiEval.status === 'OUTSIDE_LOOKBACK_WINDOW'
+    apiEval.status === 'ACCEPTED_OUTSIDE_WINDOW'
       ? 0
       : apiEval.estimatedMatchProbability;
 
