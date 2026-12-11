@@ -77,9 +77,25 @@ input[type="range"].sim-slider:focus-visible::-webkit-slider-thumb {
   animation: flowDash 2.2s linear infinite;
 }
 
+@keyframes tokenPop {
+  from {
+    transform: scale(0.7);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.token-pop {
+  animation: tokenPop 280ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-flow-dash,
-  .animate-flow-dash-slow {
+  .animate-flow-dash-slow,
+  .token-pop {
     animation: none;
   }
 }

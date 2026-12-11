@@ -34,7 +34,7 @@ The published site is [https://ajaymamgain.github.io/linkedIn-conversion/](https
 The plan opens on the **Enterprise SaaS** starting point: $45,000 a month, a $110,000 average deal, a 145-day sales cycle, a buying committee of 22, and 80 target accounts.
 
 1. **Brief.** The gap, the operating plan, and the LinkedIn rules, with reach, waste, match rate, and return up front. Three cases switch the model: live CRM sync, weekly lists, and a late upload.
-2. **Live floor.** Pick an account and record a visit, a Lead Gen Form, or a closed deal. Buying-committee size and budget sit under the floor.
+2. **Funnel.** Play, pause, step, and scrub a week-by-week flow of accounts. Lists under 300 people pause. Late uploads and short credit windows branch off. Inject a visit, a Lead Gen Form, a closed deal, or a rival ad.
 3. **Audiences.** Company list, contact list, and website visitors. LinkedIn will not run or exclude a list until 300 people match. The people counts use a 70% planning estimate.
 4. **Content.** Company posts worth sponsoring.
 5. **Leads.** The same account actions, listed so a team can walk every name.
