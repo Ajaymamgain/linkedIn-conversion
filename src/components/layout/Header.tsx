@@ -4,10 +4,12 @@ import { useSimulation } from '../../context/SimulationContext';
 import type { ActiveTab } from '../../lib/types';
 
 const NAV_SECTIONS: { id: ActiveTab; label: string }[] = [
+  { id: 'access', label: 'API Access' },
   { id: 'roi', label: 'ROI & Flow' },
   { id: 'abm', label: 'Funnel & Spend' },
   { id: 'capi', label: 'Deal Attribution' },
   { id: 'organic', label: 'Content & Rivals' },
+  { id: 'trace', label: 'API Trace' },
 ];
 
 export function scrollToSection(id: ActiveTab) {
@@ -19,7 +21,7 @@ export function scrollToSection(id: ActiveTab) {
 
 export function Header() {
   const { exportScenarioJson } = useSimulation();
-  const [activeSection, setActiveSection] = useState<ActiveTab>('roi');
+  const [activeSection, setActiveSection] = useState<ActiveTab>('access');
 
   useEffect(() => {
     const sectionIds = NAV_SECTIONS.map((s) => s.id);
@@ -55,7 +57,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Zone 1: Single-element brand wordmark */}
         <button
           type="button"
@@ -68,7 +70,7 @@ export function Header() {
         {/* Zone 2: 4 clean single-line executive section links */}
         <nav
           aria-label="Simulator sections"
-          className="hidden md:flex items-center gap-7 h-full"
+          className="hidden md:flex items-center gap-4 h-full min-w-0 overflow-x-auto"
         >
           {NAV_SECTIONS.map((item) => {
             const isActive = activeSection === item.id;
@@ -112,7 +114,7 @@ export function Header() {
       {/* Compact mobile section jump bar */}
       <nav
         aria-label="Mobile section navigation"
-        className="md:hidden flex items-center gap-1 overflow-x-auto px-4 border-t border-slate-100 bg-white"
+        className="md:hidden flex items-center gap-1 overflow-x-auto px-4 pr-6 border-t border-slate-100 bg-white"
       >
         {NAV_SECTIONS.map((item) => {
           const isActive = activeSection === item.id;

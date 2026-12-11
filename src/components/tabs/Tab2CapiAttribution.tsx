@@ -8,8 +8,11 @@ import { useSimulation } from '../../context/SimulationContext';
 import { CAPI_PRESETS } from '../../lib/mockData';
 import {
   CONVERSION_TYPE_META,
-  EXTENDED_LOOKBACK_CONVERSION_TYPES,
-  STANDARD_LOOKBACK_CONVERSION_TYPES,
+  EXTENDED_WINDOW_CONVERSION_TYPES,
+  IDENTIFIER_EXAMPLES,
+  LINKEDIN_CONSTANTS,
+  STANDARD_WINDOW_CONVERSION_TYPES,
+  allowedPostClickWindows,
 } from '../../lib/engine/constants';
 import type { CapiVerdict, ConversionType } from '../../lib/types';
 import { TimelineVisualizer } from '../shared/TimelineVisualizer';
@@ -26,39 +29,39 @@ const VERDICT_META: Record<
   }
 > = {
   ATTRIBUTED: {
-    headline: 'Credited to LinkedIn — Deal Matched Successfully',
-    shortTag: 'Attributed',
+    headline: 'Accepted and inside the post-click window',
+    shortTag: 'HTTP 201 · Attributed',
     containerClass: 'bg-emerald-50/70 border-emerald-200',
     titleClass: 'text-emerald-900',
     icon: CheckCircle2,
   },
-  DEDUPLICATED_BY_INSIGHT_TAG: {
-    headline: 'Double-Counting Prevented Automatically',
-    shortTag: 'Deduplicated',
+  ACCEPTED_DEDUPLICATED: {
+    headline: 'Accepted — Insight Tag already counted this eventId',
+    shortTag: 'HTTP 201 · Deduped in reporting',
     containerClass: 'bg-sky-50/70 border-sky-200',
     titleClass: 'text-sky-950',
     icon: GitMerge,
   },
-  DROPPED_LOW_MATCH: {
-    headline: 'Low Match Warning — Most Deals Go Uncredited',
-    shortTag: 'Low Match Rate',
+  ACCEPTED_LOW_MATCH: {
+    headline: 'Accepted — simulator estimates a low match rate',
+    shortTag: 'HTTP 201 · Low match estimate',
     containerClass: 'bg-amber-50/80 border-amber-200',
     titleClass: 'text-amber-950',
     icon: AlertTriangle,
   },
   REJECTED_90D_UPLOAD_LIMIT: {
-    headline: 'Rejected — Uploaded Past LinkedIn’s 90-Day Limit',
-    shortTag: 'Upload Too Late',
+    headline: 'Rejected — conversionHappenedAt is older than 90 days',
+    shortTag: 'HTTP 400 · Ingestion',
     containerClass: 'bg-red-50/80 border-red-200',
     titleClass: 'text-red-950',
     icon: XCircle,
   },
-  OUTSIDE_LOOKBACK_WINDOW: {
-    headline: 'Missed — Closed Outside LinkedIn’s Tracking Window',
-    shortTag: 'Window Expired',
-    containerClass: 'bg-red-50/80 border-red-200',
-    titleClass: 'text-red-950',
-    icon: XCircle,
+  ACCEPTED_OUTSIDE_WINDOW: {
+    headline: 'Accepted — outside the post-click window on this conversion rule',
+    shortTag: 'HTTP 201 · Not attributed',
+    containerClass: 'bg-amber-50/80 border-amber-200',
+    titleClass: 'text-amber-950',
+    icon: AlertTriangle,
   },
 };
 
@@ -80,7 +83,7 @@ export function Tab2CapiAttribution() {
         : capiInput.hasLiFatId && capiResult.cookieExpired
           ? 'Expired on Day 30 (not saved in CRM)'
           : 'Not connected',
-      impact: '~96% match',
+      impact: 'Sim. est. ~96%',
     },
     {
       label: 'LinkedIn Lead Gen Form',
@@ -88,7 +91,7 @@ export function Tab2CapiAttribution() {
       statusText: capiInput.hasLeadUrn
         ? 'Connected directly from LinkedIn form'
         : 'Not connected',
-      impact: '~98% match',
+      impact: 'Sim. est. ~98%',
     },
     {
       label: 'Personal Email Address',
@@ -96,7 +99,7 @@ export function Tab2CapiAttribution() {
       statusText: capiInput.hasPersonalEmail
         ? 'Included (privacy-encrypted)'
         : 'Not included',
-      impact: '~82% match',
+      impact: 'Sim. est. ~82%',
     },
     {
       label: 'Work Email Address',
@@ -104,7 +107,7 @@ export function Tab2CapiAttribution() {
       statusText: capiInput.hasWorkEmail
         ? 'Included (limited LinkedIn overlap)'
         : 'Not included',
-      impact: '~25% match',
+      impact: 'Sim. est. ~25%',
     },
   ];
 
@@ -264,15 +267,15 @@ export function Tab2CapiAttribution() {
                 }
                 className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0A66C2] focus:bg-white"
               >
-                <optgroup label="Sales & Pipeline Goals (365-Day Window)">
-                  {EXTENDED_LOOKBACK_CONVERSION_TYPES.map((t) => (
+                <optgroup label="180 or 365 days allowed on the rule">
+                  {EXTENDED_WINDOW_CONVERSION_TYPES.map((t) => (
                     <option key={t} value={t}>
                       {CONVERSION_TYPE_META[t].label}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Website Activity Goals (180-Day Window)">
-                  {STANDARD_LOOKBACK_CONVERSION_TYPES.map((t) => (
+                <optgroup label="Maximum post-click window is 90 days">
+                  {STANDARD_WINDOW_CONVERSION_TYPES.map((t) => (
                     <option key={t} value={t}>
                       {CONVERSION_TYPE_META[t].label}
                     </option>
@@ -305,6 +308,35 @@ export function Tab2CapiAttribution() {
             </div>
           </div>
 
+          <div className="space-y-1.5">
+            <label htmlFor="post-click-window" className="block text-xs font-medium text-slate-700">
+              Post-click window on the conversion rule
+            </label>
+            <select
+              id="post-click-window"
+              value={capiInput.postClickAttributionWindowDays}
+              onChange={(e) =>
+                dispatch({
+                  type: 'UPDATE_CAPI_INPUT',
+                  patch: { postClickAttributionWindowDays: Number(e.target.value) },
+                })
+              }
+              className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0A66C2] focus:bg-white"
+            >
+              {allowedPostClickWindows(capiInput.conversionType).map((days) => (
+                <option key={days} value={days}>
+                  {days} days{days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS ? ' (LinkedIn default)' : ''}
+                </option>
+              ))}
+            </select>
+            <p className="text-[11px] text-slate-500 leading-snug">
+              {CONVERSION_TYPE_META[capiInput.conversionType].description} The window is
+              postClickAttributionWindowSize on POST /rest/conversions. It is not checked when
+              you POST /rest/conversionEvents. Only a timestamp older than 90 days is rejected
+              at ingestion.
+            </p>
+          </div>
+
           {/* Buyer Data Shared with LinkedIn */}
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <div className="flex items-center justify-between">
@@ -333,7 +365,7 @@ export function Tab2CapiAttribution() {
                 <span className="text-xs text-slate-700 leading-snug">
                   <strong className="text-slate-900">LinkedIn Click ID</strong>
                   <span className="block text-[11px] text-slate-500">
-                    Browser cookie lasts 30 days · ~96% match accuracy while valid
+                    Cookie lasts 30 days. ~96% is a simulator estimate, not a LinkedIn rate.
                   </span>
                 </span>
               </label>
@@ -354,10 +386,10 @@ export function Tab2CapiAttribution() {
                   />
                   <span className="text-xs text-slate-700 leading-snug">
                     <strong className="text-slate-900">
-                      Saved in Your CRM (1-Year Lifespan)
+                      Saved in your CRM
                     </strong>
                     <span className="block text-[11px] text-slate-500">
-                      Extends click tracking from 30 days to 365 days across long B2B cycles.
+                      LinkedIn keeps the li_fat_id mapping for 365 days. The conversion rule window is separate and defaults to 30 days.
                       {capiResult.cookieExpired && !capiInput.crmCachedLiFatId && (
                         <span className="block text-red-700 font-medium mt-0.5">
                           Cookie expired on Day 30 — click ID was lost.
@@ -509,7 +541,7 @@ export function Tab2CapiAttribution() {
                 <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-600 tabular-nums">
                   <span>{verdictStyle.shortTag}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Est. Match ~{capiResult.estimatedMatchProbability}%</span>
+                  <span>Simulator match est. ~{capiResult.estimatedMatchProbability}%</span>
                   <span aria-hidden="true">·</span>
                   <span>${capiInput.conversionValue.toLocaleString()} Deal</span>
                 </div>
@@ -535,7 +567,88 @@ export function Tab2CapiAttribution() {
             factors={capiResult.healthFactors}
           />
 
-          {/* Executive Summary of Connected Buyer Signals (Replaces raw JSON payload) */}
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  conversionEvents payload
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Version {LINKEDIN_CONSTANTS.API_VERSIONING_HEADER}. Emails are trimmed and
+                  lowercased before SHA-256. Phones are E.164 digits without the leading +, then
+                  SHA-256. The lead URN is user.lead, not a userIds entry.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const text = JSON.stringify(
+                      {
+                        rule: capiResult.conversionRule,
+                        event: capiResult.generatedPayload,
+                      },
+                      null,
+                      2
+                    );
+                    void navigator.clipboard?.writeText(text);
+                  }}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-[#0A66C2]"
+                >
+                  Copy JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: 'DISPATCH_CAPI_EVENT' })}
+                  className="px-3 py-1.5 text-xs font-medium text-white bg-[#0A66C2] rounded-lg hover:bg-[#004182]"
+                >
+                  Log request
+                </button>
+              </div>
+            </div>
+            <div className="px-5 py-3 space-y-2 border-b border-slate-100">
+              {capiResult.normalization.map((row) => (
+                <p key={row.label} className="text-[11px] text-slate-600 font-mono leading-relaxed">
+                  {row.label}
+                  {row.included ? '' : ' (not in this payload)'}: {JSON.stringify(row.raw)} →{' '}
+                  {row.normalized} → {row.sha256}
+                </p>
+              ))}
+              <p className="text-[11px] text-slate-600 font-mono leading-relaxed">
+                li_fat_id example: {IDENTIFIER_EXAMPLES.liFatId}
+                {capiResult.liFatIdUsable ? '' : ' (omitted until the click ID is usable)'}
+              </p>
+              <p className="text-[11px] text-slate-600 font-mono leading-relaxed">
+                user.lead: {IDENTIFIER_EXAMPLES.leadUrn}
+                {capiInput.hasLeadUrn ? '' : ' (omitted)'}
+              </p>
+            </div>
+            <pre className="px-5 py-4 text-[11px] leading-relaxed font-mono text-slate-800 overflow-x-auto bg-slate-50">
+              {JSON.stringify(
+                {
+                  conversionRule: {
+                    method: 'POST',
+                    url: 'https://api.linkedin.com/rest/conversions?autoAssociationType=ALL_CAMPAIGNS',
+                    body: capiResult.conversionRule,
+                  },
+                  conversionEvent: {
+                    method: 'POST',
+                    url: 'https://api.linkedin.com/rest/conversionEvents',
+                    headers: {
+                      Authorization: 'Bearer <ACCESS_TOKEN>',
+                      'Linkedin-Version': LINKEDIN_CONSTANTS.API_VERSIONING_HEADER,
+                      'X-Restli-Protocol-Version': LINKEDIN_CONSTANTS.API_PROTOCOL_VERSION,
+                    },
+                    body: capiResult.generatedPayload,
+                  },
+                },
+                null,
+                2
+              )}
+            </pre>
+          </div>
+
+          {/* Connected buyer signals */}
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
               <div>

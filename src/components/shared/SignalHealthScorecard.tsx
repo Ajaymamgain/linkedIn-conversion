@@ -31,11 +31,11 @@ export function SignalHealthScorecard({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            Attribution Health Score
+            Simulator health score
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Scores how reliably LinkedIn can credit your closed deals based on tracking IDs,
-            contact data, and sync speed.
+            A planning estimate from identifier coverage and upload lag. LinkedIn does not
+            return this score.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export function SignalHealthScorecard({
             <span className="text-sm font-normal text-slate-400">/100</span>
           </div>
           <div className="text-[11px] font-mono text-slate-500 tabular-nums">
-            Match est. ~{matchProbability}%
+            Simulator match est. ~{matchProbability}%
           </div>
         </div>
       </div>

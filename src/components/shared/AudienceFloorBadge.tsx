@@ -5,12 +5,14 @@ interface AudienceFloorBadgeProps {
   status: StageMetrics['deliveryStatus'];
   matchedMembers: number;
   deficit: number;
+  exclusion?: boolean;
 }
 
 export function AudienceFloorBadge({
   status,
   matchedMembers,
   deficit,
+  exclusion = false,
 }: AudienceFloorBadgeProps) {
   if (status === 'EXCLUDED') {
     return (
@@ -26,7 +28,9 @@ export function AudienceFloorBadge({
       <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
         <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
         <span className="tabular-nums">
-          Delivery blocked · Needs +{deficit} matched
+          {exclusion
+            ? `Delivery blocked · exclusion lists also need 300 matched (+${deficit})`
+            : `Delivery blocked · needs +${deficit} matched`}
         </span>
       </div>
     );

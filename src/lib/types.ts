@@ -6,17 +6,21 @@ export type CrmStage = 'DISCOVERY' | 'EVALUATION' | 'PROPOSAL' | 'CLOSED_WON' | 
 
 export type ArchitectureMode = 'API_NATIVE' | 'MANUAL_AGENCY';
 
-export type ActiveTab = 'roi' | 'abm' | 'capi' | 'organic';
+export type ActiveTab = 'access' | 'roi' | 'abm' | 'capi' | 'organic' | 'trace';
 
+/** Conversion rule `type` values from the LinkedIn Conversions API schema. */
 export type ConversionType =
-  | 'PAGE_VIEW'
+  | 'KEY_PAGE_VIEW'
   | 'DOWNLOAD'
   | 'SIGN_UP'
+  | 'APPLY_JOB'
   | 'LEAD'
   | 'QUALIFIED_LEAD'
+  | 'MARKETING_QUALIFIED_LEAD'
+  | 'SALES_QUALIFIED_LEAD'
   | 'PURCHASE'
   | 'ADD_TO_CART'
-  | 'JOB_APPLICATION';
+  | 'SUBMIT_APPLICATION';
 
 export interface TargetAccount {
   id: string;
@@ -83,21 +87,25 @@ export interface CapiSimulationInput {
   hasFirstLastName: boolean;
   insightTagFiredSameEventId: boolean;
   conversionValue: number;
+  /** postClickAttributionWindowSize on the conversion rule, not on the event. */
+  postClickAttributionWindowDays: number;
 }
 
+export type CapiIngestionStatus = 'ACCEPTED' | 'REJECTED_90D_UPLOAD_LIMIT';
+
+/**
+ * Reporting outcome after a successful ingestion.
+ * Low match and dedup are not API rejections.
+ */
 export type CapiVerdict =
   | 'ATTRIBUTED'
+  | 'ACCEPTED_OUTSIDE_WINDOW'
   | 'REJECTED_90D_UPLOAD_LIMIT'
-  | 'OUTSIDE_LOOKBACK_WINDOW'
-  | 'DROPPED_LOW_MATCH'
-  | 'DEDUPLICATED_BY_INSIGHT_TAG';
+  | 'ACCEPTED_LOW_MATCH'
+  | 'ACCEPTED_DEDUPLICATED';
 
 export interface LinkedInUserIdentifier {
-  idType:
-    | 'LINKEDIN_FIRST_PARTY_ADS_TRACKING_UUID'
-    | 'LEAD_GEN_FORM_RESPONSE_URN'
-    | 'SHA256_EMAIL'
-    | 'ACXIOM_ID';
+  idType: 'LINKEDIN_FIRST_PARTY_ADS_TRACKING_UUID' | 'SHA256_EMAIL' | 'SHA256_PHONE';
   idValue: string;
 }
 
@@ -119,7 +127,27 @@ export interface LinkedInCapiPayload {
   user: {
     userIds: LinkedInUserIdentifier[];
     userInfo?: LinkedInUserInfo;
+    /** Lead Gen Form response URN. Not a userIds idType. */
+    lead?: string;
   };
+}
+
+export interface LinkedInConversionRule {
+  name: string;
+  account: string;
+  conversionMethod: 'CONVERSIONS_API';
+  postClickAttributionWindowSize: number;
+  viewThroughAttributionWindowSize: number;
+  attributionType: 'LAST_TOUCH_BY_CAMPAIGN';
+  type: ConversionType;
+}
+
+export interface IdentifierNormalizationExample {
+  label: string;
+  raw: string;
+  normalized: string;
+  sha256: string;
+  included: boolean;
 }
 
 export interface SignalHealthFactor {
@@ -132,16 +160,23 @@ export interface SignalHealthFactor {
 
 export interface CapiSimulationResult {
   status: CapiVerdict;
+  ingestionStatus: CapiIngestionStatus;
   httpStatus: number;
+  /** The post-click window configured on the conversion rule for this run. */
   applicableLookbackDays: number;
+  maxPostClickWindowDays: number;
   cookieExpired: boolean;
   liFatIdUsable: boolean;
+  /** Simulator estimate. LinkedIn does not publish this percentage. */
   estimatedMatchProbability: number;
+  /** Simulator estimate. LinkedIn does not publish this score. */
   signalHealthScore: number;
   healthFactors: SignalHealthFactor[];
   reasons: string[];
   remediationAdvice: string;
   generatedPayload: LinkedInCapiPayload;
+  conversionRule: LinkedInConversionRule;
+  normalization: IdentifierNormalizationExample[];
 }
 
 export interface CapiPreset {
@@ -196,7 +231,8 @@ export type ApiProduct =
   | 'LEAD_SYNC'
   | 'CAPI'
   | 'COMMUNITY'
-  | 'AD_LIBRARY';
+  | 'AD_LIBRARY'
+  | 'SIMULATOR';
 
 export interface ApiTraceEvent {
   id: string;
@@ -210,4 +246,6 @@ export interface ApiTraceEvent {
   summary: string;
   headers: Record<string, string>;
   payload: Record<string, unknown>;
+  /** Simulated LinkedIn response body. Dry runs never come from the network. */
+  response?: Record<string, unknown>;
 }

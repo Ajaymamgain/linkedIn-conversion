@@ -2,28 +2,43 @@ import type {
   CapiSimulationInput,
   CapiSimulationResult,
   CapiVerdict,
-  ConversionType,
+  IdentifierNormalizationExample,
   LinkedInCapiPayload,
+  LinkedInConversionRule,
   LinkedInUserIdentifier,
   SignalHealthFactor,
 } from '../types';
 import {
-  EXTENDED_LOOKBACK_CONVERSION_TYPES,
+  IDENTIFIER_EXAMPLES,
   LINKEDIN_CONSTANTS,
+  clampPostClickWindow,
+  maxPostClickWindowDays,
+  viewThroughWindowDays,
 } from './constants';
 
-/** Deterministic realistic SHA-256 hashes representing normalized lowercase emails */
-const SIMULATED_WORK_EMAIL_SHA256 =
-  '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
-const SIMULATED_PERSONAL_EMAIL_SHA256 =
-  'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
-const SIMULATED_LI_FAT_ID = 'd8e3c15b-99f2-44df-b4a1-0283cbe54f82';
-const SIMULATED_LEAD_URN = 'urn:li:fs_leadGenFormResponse:1009823746';
+export function resolvePostClickWindow(input: CapiSimulationInput): number {
+  return clampPostClickWindow(input.conversionType, input.postClickAttributionWindowDays);
+}
 
-export function getApplicableLookbackDays(conversionType: ConversionType): number {
-  return EXTENDED_LOOKBACK_CONVERSION_TYPES.includes(conversionType)
-    ? LINKEDIN_CONSTANTS.CAPI_EXTENDED_LOOKBACK_DAYS
-    : LINKEDIN_CONSTANTS.CAPI_STANDARD_LOOKBACK_DAYS;
+export function buildConversionRule(input: CapiSimulationInput): LinkedInConversionRule {
+  const postClick = resolvePostClickWindow(input);
+  return {
+    name: `CAPI ${input.conversionType}`,
+    account: LINKEDIN_CONSTANTS.EXAMPLE_AD_ACCOUNT_URN,
+    conversionMethod: 'CONVERSIONS_API',
+    postClickAttributionWindowSize: postClick,
+    viewThroughAttributionWindowSize: viewThroughWindowDays(postClick),
+    attributionType: 'LAST_TOUCH_BY_CAMPAIGN',
+    type: input.conversionType,
+  };
+}
+
+export function buildNormalization(input: CapiSimulationInput): IdentifierNormalizationExample[] {
+  return [
+    { ...IDENTIFIER_EXAMPLES.workEmail, included: input.hasWorkEmail },
+    { ...IDENTIFIER_EXAMPLES.personalEmail, included: input.hasPersonalEmail },
+    { ...IDENTIFIER_EXAMPLES.phone, included: input.hasPhoneNumber },
+  ];
 }
 
 export function buildCapiPayload(
@@ -35,48 +50,40 @@ export function buildCapiPayload(
   if (input.hasLiFatId && liFatIdUsable) {
     userIds.push({
       idType: 'LINKEDIN_FIRST_PARTY_ADS_TRACKING_UUID',
-      idValue: SIMULATED_LI_FAT_ID,
-    });
-  }
-
-  if (input.hasLeadUrn) {
-    userIds.push({
-      idType: 'LEAD_GEN_FORM_RESPONSE_URN',
-      idValue: SIMULATED_LEAD_URN,
+      idValue: IDENTIFIER_EXAMPLES.liFatId,
     });
   }
 
   if (input.hasPersonalEmail) {
     userIds.push({
       idType: 'SHA256_EMAIL',
-      idValue: SIMULATED_PERSONAL_EMAIL_SHA256,
+      idValue: IDENTIFIER_EXAMPLES.personalEmail.sha256,
     });
   }
 
   if (input.hasWorkEmail) {
     userIds.push({
       idType: 'SHA256_EMAIL',
-      idValue: SIMULATED_WORK_EMAIL_SHA256,
+      idValue: IDENTIFIER_EXAMPLES.workEmail.sha256,
     });
   }
 
   if (input.hasPhoneNumber) {
     userIds.push({
-      idType: 'ACXIOM_ID',
-      idValue: 'sha256_phone_4c9f71b2a08e3d19a4f67c218d4e9012',
+      idType: 'SHA256_PHONE',
+      idValue: IDENTIFIER_EXAMPLES.phone.sha256,
     });
   }
 
   const nowMs = Date.now();
-  const conversionHappenedAt =
-    nowMs - input.uploadLagDays * 24 * 60 * 60 * 1000;
+  const conversionHappenedAt = nowMs - input.uploadLagDays * 24 * 60 * 60 * 1000;
 
   const eventId = input.insightTagFiredSameEventId
     ? 'shared_insight_capi_evt_enterprise_741'
     : `crm_opp_${input.conversionType.toLowerCase()}_d${input.daysSinceTouchpoint}`;
 
-  const payload: LinkedInCapiPayload = {
-    conversion: 'urn:lla:llaPartnerConversion:789456123',
+  return {
+    conversion: LINKEDIN_CONSTANTS.EXAMPLE_CONVERSION_URN,
     conversionHappenedAt,
     conversionValue: {
       currencyCode: 'USD',
@@ -95,53 +102,35 @@ export function buildCapiPayload(
             },
           }
         : {}),
+      ...(input.hasLeadUrn ? { lead: IDENTIFIER_EXAMPLES.leadUrn } : {}),
     },
   };
-
-  return payload;
 }
 
 /**
- * Pure deterministic LinkedIn CAPI attribution and signal health evaluator.
- * Strictly enforces LinkedIn 30d cookie TTL, 90d upload cutoff, 180d/365d lookback,
- * multi-key deterministic match probability, and Insight Tag deduplication.
+ * Ingestion follows the Conversions API: the only hard reject modeled here is
+ * conversionHappenedAt older than 90 days (HTTP 400).
+ * The post-click window is a setting on the conversion rule and changes reporting,
+ * not the upload status. Match rate and health score are simulator estimates.
  */
-export function evaluateCapiSimulation(
-  input: CapiSimulationInput
-): CapiSimulationResult {
-  const applicableLookbackDays = getApplicableLookbackDays(input.conversionType);
-  const cookieExpired =
-    input.daysSinceTouchpoint > LINKEDIN_CONSTANTS.LI_FAT_ID_COOKIE_TTL_DAYS;
+export function evaluateCapiSimulation(input: CapiSimulationInput): CapiSimulationResult {
+  const applicableLookbackDays = resolvePostClickWindow(input);
+  const maxWindow = maxPostClickWindowDays(input.conversionType);
+  const cookieExpired = input.daysSinceTouchpoint > LINKEDIN_CONSTANTS.LI_FAT_ID_COOKIE_TTL_DAYS;
 
-  // li_fat_id survives past Day 30 ONLY when cached server-side in a CRM/CDP (valid up to 365 days)
   const liFatIdUsable =
     input.hasLiFatId &&
     (!cookieExpired ||
       (input.crmCachedLiFatId &&
-        input.daysSinceTouchpoint <=
-          LINKEDIN_CONSTANTS.LI_FAT_ID_SERVER_CACHE_TTL_DAYS));
+        input.daysSinceTouchpoint <= LINKEDIN_CONSTANTS.LI_FAT_ID_SERVER_CACHE_TTL_DAYS));
 
-  // Compute probabilistic match coverage across attached keys (complementary union)
-  let missProbability = 1.0;
-
-  if (liFatIdUsable) {
-    missProbability *= 1 - 0.96;
-  }
-  if (input.hasLeadUrn) {
-    missProbability *= 1 - 0.98;
-  }
-  if (input.hasPersonalEmail) {
-    missProbability *= 1 - 0.82;
-  }
-  if (input.hasWorkEmail) {
-    missProbability *= 1 - 0.25;
-  }
-  if (input.hasPhoneNumber) {
-    missProbability *= 1 - 0.35;
-  }
-  if (input.hasFirstLastName) {
-    missProbability *= 1 - 0.22;
-  }
+  let missProbability = 1;
+  if (liFatIdUsable) missProbability *= 1 - 0.96;
+  if (input.hasLeadUrn) missProbability *= 1 - 0.98;
+  if (input.hasPersonalEmail) missProbability *= 1 - 0.82;
+  if (input.hasWorkEmail) missProbability *= 1 - 0.25;
+  if (input.hasPhoneNumber) missProbability *= 1 - 0.35;
+  if (input.hasFirstLastName) missProbability *= 1 - 0.22;
 
   const hasAnyUsableKey =
     liFatIdUsable ||
@@ -155,218 +144,103 @@ export function evaluateCapiSimulation(
     ? Math.min(99, Math.round((1 - missProbability) * 100))
     : 0;
 
-  // Compute Signal Health Score (0-100) across 4 marketing dimensions
-  const healthFactors: SignalHealthFactor[] = [];
-
-  // 1. Click / Lead Form ID Persistence (max 40 pts)
-  let idPoints = 0;
-  let idStatus: SignalHealthFactor['status'] = 'CRITICAL';
-  let idDetail = 'No LinkedIn click ID or Lead Gen Form ID is connected.';
-  if (liFatIdUsable && input.hasLeadUrn) {
-    idPoints = 40;
-    idStatus = 'GOOD';
-    idDetail = 'Both LinkedIn Click ID and Lead Form ID are active for near-100% matching.';
-  } else if (liFatIdUsable || input.hasLeadUrn) {
-    idPoints = 34;
-    idStatus = 'GOOD';
-    idDetail = liFatIdUsable
-      ? cookieExpired
-        ? 'Click ID saved in your CRM rescued attribution well past Day 30.'
-        : 'LinkedIn Click ID is active within the 30-day browser cookie window.'
-      : 'Native LinkedIn Lead Gen Form ID matches buyers reliably without browser cookies.';
-  } else if (input.hasLiFatId && cookieExpired && !input.crmCachedLiFatId) {
-    idPoints = 4;
-    idStatus = 'CRITICAL';
-    idDetail = 'The browser cookie expired on Day 30 because the click ID was not saved in your CRM.';
-  }
-  healthFactors.push({
-    label: 'LinkedIn Buyer Tracking ID',
-    points: idPoints,
-    maxPoints: 40,
-    status: idStatus,
-    detail: idDetail,
+  const healthFactors = buildHealthFactors(input, {
+    liFatIdUsable,
+    cookieExpired,
+    estimatedMatchProbability,
   });
+  const signalHealthScore = healthFactors.reduce((sum, factor) => sum + factor.points, 0);
 
-  // 2. Contact Info Match Coverage (max 25 pts)
-  let piiPoints = 0;
-  let piiStatus: SignalHealthFactor['status'] = 'CRITICAL';
-  let piiDetail = 'No customer email or contact details are attached.';
-  if (input.hasPersonalEmail) {
-    piiPoints += 17;
-  }
-  if (input.hasWorkEmail) {
-    piiPoints += 4;
-  }
-  if (input.hasPhoneNumber) {
-    piiPoints += 2;
-  }
-  if (input.hasFirstLastName) {
-    piiPoints += 2;
-  }
-  piiPoints = Math.min(25, piiPoints);
-  if (piiPoints >= 17) {
-    piiStatus = 'GOOD';
-    piiDetail = 'Personal email address provides strong overlap with LinkedIn profiles (~82%).';
-  } else if (piiPoints > 0) {
-    piiStatus = 'WARN';
-    piiDetail =
-      'Work email alone only matches ~25% of LinkedIn members, since most sign up with personal email.';
-  }
-  healthFactors.push({
-    label: 'Customer Contact Match',
-    points: piiPoints,
-    maxPoints: 25,
-    status: piiStatus,
-    detail: piiDetail,
-  });
-
-  // 3. CRM Sync Speed vs 90-Day Limit (max 25 pts)
-  let freshPoints = 0;
-  let freshStatus: SignalHealthFactor['status'] = 'CRITICAL';
-  let freshDetail = `Uploading ${input.uploadLagDays} days late misses LinkedIn's strict 90-day cutoff.`;
-  if (input.uploadLagDays <= 7) {
-    freshPoints = 25;
-    freshStatus = 'GOOD';
-    freshDetail = `Fast CRM sync (${input.uploadLagDays}d) feeds fresh win data back into ad targeting.`;
-  } else if (input.uploadLagDays <= 30) {
-    freshPoints = 20;
-    freshStatus = 'GOOD';
-    freshDetail = `Regular sync cadence (${input.uploadLagDays}d lag, safely inside the 90-day limit).`;
-  } else if (input.uploadLagDays <= LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS) {
-    freshPoints = 11;
-    freshStatus = 'WARN';
-    freshDetail = `Slow upload (${input.uploadLagDays}d lag) is approaching LinkedIn's 90-day rejection cutoff.`;
-  }
-  healthFactors.push({
-    label: 'CRM Sync Speed',
-    points: freshPoints,
-    maxPoints: 25,
-    status: freshStatus,
-    detail: freshDetail,
-  });
-
-  // 4. Double-Counting Protection (max 10 pts)
-  healthFactors.push({
-    label: 'Double-Counting Protection',
-    points: 10,
-    maxPoints: 10,
-    status: 'GOOD',
-    detail: input.insightTagFiredSameEventId
-      ? 'Website tag and CRM share a matching deal ID, preventing inflated conversion counts.'
-      : 'Unique deal ID attached so conversions are never counted twice.',
-  });
-
-  const signalHealthScore = healthFactors.reduce((sum, f) => sum + f.points, 0);
-
-  // Verdict Decision Tree (Strict Platform Policy Order)
   const reasons: string[] = [];
   let status: CapiVerdict = 'ATTRIBUTED';
   let httpStatus = 201;
   let remediationAdvice =
-    'Strong setup. Keep saving LinkedIn click IDs inside your CRM and syncing deal stages automatically within 24 hours.';
+    'Keep the click ID in the CRM and upload the conversion within 90 days. Set the post-click window on the conversion rule long enough for the sales cycle.';
 
   if (input.uploadLagDays > LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS) {
     status = 'REJECTED_90D_UPLOAD_LIMIT';
     httpStatus = 400;
     reasons.push(
-      `This deal was sent to LinkedIn ${input.uploadLagDays} days after it happened—past LinkedIn's strict ${LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS}-day upload limit.`
+      `LinkedIn rejects this upload. conversionHappenedAt is ${input.uploadLagDays} days old, and the Conversions API only accepts events from the past ${LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS} days.`
     );
     reasons.push(
-      'Even though the sales cycle is valid, LinkedIn automatically rejects deal updates uploaded more than 90 days late.'
+      'The post-click window on the conversion rule does not override this ingestion check.'
     );
     remediationAdvice =
-      'Replace quarterly manual spreadsheet uploads with an automated CRM sync (HubSpot or Salesforce) so closed deals reach LinkedIn within 24 hours.';
+      'Upload the conversion within 90 days of when it happened. A quarterly spreadsheet that waits past day 90 is rejected even when the click is still inside the attribution window.';
   } else if (input.daysSinceTouchpoint > applicableLookbackDays) {
-    status = 'OUTSIDE_LOOKBACK_WINDOW';
-    httpStatus = 200;
-    reasons.push(
-      `This deal closed on Day ${input.daysSinceTouchpoint}, which is outside LinkedIn's ${applicableLookbackDays}-day tracking window for this conversion goal.`
-    );
-    if (applicableLookbackDays === LINKEDIN_CONSTANTS.CAPI_STANDARD_LOOKBACK_DAYS) {
-      reasons.push(
-        'Website visits and content downloads only track up to 180 days, whereas sales milestones track for a full 365 days.'
-      );
-      remediationAdvice =
-        'Track your CRM pipeline milestones as Qualified Leads or Closed-Won Purchases instead of standard web events to unlock the full 365-day tracking window.';
-    } else {
-      reasons.push(
-        'More than 365 days have passed since the buyer’s initial LinkedIn ad interaction.'
-      );
-      remediationAdvice =
-        'Send earlier milestones (Qualified Lead and Proposal) to LinkedIn so campaigns still get credit and optimization signals during year-long sales cycles.';
-    }
-  } else if (estimatedMatchProbability < 30) {
-    status = 'DROPPED_LOW_MATCH';
+    status = 'ACCEPTED_OUTSIDE_WINDOW';
     httpStatus = 201;
-    if (!hasAnyUsableKey) {
-      reasons.push(
-        'LinkedIn could not match this buyer because no valid tracking ID or contact information remained.'
-      );
-      if (input.hasLiFatId && cookieExpired && !input.crmCachedLiFatId) {
-        reasons.push(
-          `The browser cookie expired on Day ${LINKEDIN_CONSTANTS.LI_FAT_ID_COOKIE_TTL_DAYS} and wasn't saved in your CRM.`
-        );
-      }
-      remediationAdvice =
-        'Ask your RevOps team to save LinkedIn’s click ID in a hidden CRM field on Day 1 (extending its life to 365 days), or use LinkedIn Lead Gen Forms.';
-    } else {
-      reasons.push(
-        `LinkedIn received the deal, but match accuracy is very low (~${estimatedMatchProbability}%), meaning ~${100 - estimatedMatchProbability}% of similar deals go uncredited.`
-      );
-      if (input.hasWorkEmail && !input.hasPersonalEmail) {
-        reasons.push(
-          'Only a corporate email was sent—most senior executives register their LinkedIn profiles with a personal email address.'
-        );
-      }
-      if (input.hasLiFatId && cookieExpired && !input.crmCachedLiFatId) {
-        reasons.push(
-          'The browser cookie expired on Day 30 because it was not saved in your CRM.'
-        );
-      }
-      remediationAdvice =
-        'Store LinkedIn’s click ID inside your CRM when prospects first visit your site, or connect native LinkedIn Lead Gen Forms to jump above 95% match accuracy.';
-    }
-  } else if (input.insightTagFiredSameEventId) {
-    status = 'DEDUPLICATED_BY_INSIGHT_TAG';
-    httpStatus = 200;
     reasons.push(
-      'Both your website tracking tag and your CRM reported this exact conversion.'
+      `The Conversions API accepts this event (HTTP 201). It will not be attributed, because day ${input.daysSinceTouchpoint} is outside the ${applicableLookbackDays}-day post-click window on this conversion rule.`
     );
     reasons.push(
-      'LinkedIn recognized the shared ID and automatically removed the duplicate so your ROAS report stays accurate.'
+      `The default post-click window is ${LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS} days. This conversion type allows up to ${maxWindow} days. 180 and 365 are available only for LEAD, QUALIFIED_LEAD, MARKETING_QUALIFIED_LEAD, SALES_QUALIFIED_LEAD, PURCHASE, ADD_TO_CART, and SUBMIT_APPLICATION.`
     );
     remediationAdvice =
-      'Working exactly as intended. Pairing website tracking with automated CRM sync gives you maximum coverage without inflating reported pipeline.';
+      maxWindow > applicableLookbackDays
+        ? `Create or edit the conversion rule and set postClickAttributionWindowSize to ${maxWindow} if this sales cycle needs it. The event upload itself can stay the same.`
+        : `This conversion type cannot use a window longer than ${maxWindow} days. Send an earlier milestone that allows a 365-day window, such as QUALIFIED_LEAD or PURCHASE, if the deal cycle is longer than ${maxWindow} days.`;
+  } else if (input.insightTagFiredSameEventId) {
+    status = 'ACCEPTED_DEDUPLICATED';
+    httpStatus = 201;
+    reasons.push(
+      'The Conversions API accepts the event. When the Insight Tag and CAPI send the same eventId, LinkedIn counts the conversion once under the Insight Tag rule and removes the duplicate from the CAPI count.'
+    );
+    reasons.push(
+      'Deduplication is a reporting outcome. It is not an HTTP rejection, and it requires a browser conversion rule and a server conversion rule.'
+    );
+    remediationAdvice =
+      'Keep sharing one eventId across the Insight Tag and CAPI. Check Campaign Manager conversion breakdowns to confirm the Insight Tag count is the one that remains.';
+  } else if (estimatedMatchProbability < LINKEDIN_CONSTANTS.SIMULATOR_LOW_MATCH_THRESHOLD) {
+    status = 'ACCEPTED_LOW_MATCH';
+    httpStatus = 201;
+    reasons.push(
+      `The Conversions API accepts this event. Simulator estimate: about ${estimatedMatchProbability}% of similar events match a member. LinkedIn does not publish this percentage and does not reject the upload for a low match rate.`
+    );
+    if (input.hasWorkEmail && !input.hasPersonalEmail && !liFatIdUsable && !input.hasLeadUrn) {
+      reasons.push(
+        'Simulator estimate: a work email alone matches about 25% of members, because many profiles use a personal email. This weight is not a LinkedIn statistic.'
+      );
+    }
+    if (!hasAnyUsableKey) {
+      reasons.push('No supported identifier remained on the event, so the simulator estimate is 0%.');
+    }
+    remediationAdvice =
+      'Store li_fat_id in the CRM during the 30-day cookie window, or send the Lead Gen Form response on user.lead. Both are first-party identifiers. A hashed personal email is a stronger contact key than a work email in this simulator.';
   } else {
     status = 'ATTRIBUTED';
     httpStatus = 201;
     reasons.push(
-      `Deal closed on Day ${input.daysSinceTouchpoint}, safely inside LinkedIn's ${applicableLookbackDays}-day tracking window.`
+      `Accepted and inside the ${applicableLookbackDays}-day post-click window configured on the conversion rule.`
     );
     reasons.push(
-      `Synced within ${input.uploadLagDays} day${input.uploadLagDays === 1 ? '' : 's'}—well ahead of the 90-day upload cutoff.`
+      `Uploaded ${input.uploadLagDays} day${input.uploadLagDays === 1 ? '' : 's'} after the conversion, inside the 90-day ingestion limit.`
     );
     if (liFatIdUsable && cookieExpired) {
       reasons.push(
-        'Even though the browser cookie expired on Day 30, saving the click ID in your CRM kept attribution intact.'
+        'The browser cookie expired after 30 days. The click ID still matches because LinkedIn keeps the li_fat_id mapping for 365 days and this plan stored the value in the CRM.'
       );
     } else if (input.hasLeadUrn && cookieExpired) {
       reasons.push(
-        'Using LinkedIn’s native Lead Gen Form completely bypassed browser cookie expiration.'
+        'user.lead carries the Lead Gen Form response URN, so matching does not depend on the browser cookie.'
       );
     }
+    reasons.push(
+      `Simulator estimate of match rate: ~${estimatedMatchProbability}%. LinkedIn does not publish this figure.`
+    );
     if (estimatedMatchProbability < 75) {
       remediationAdvice =
-        'Deal is credited, though you can boost match coverage even higher by saving LinkedIn click IDs in your CRM or using Lead Gen Forms.';
+        'The event is accepted and inside the window. The simulator estimate is still below 75%. Add the CRM-stored click ID or the lead URN to raise that estimate.';
     }
   }
 
-  const generatedPayload = buildCapiPayload(input, liFatIdUsable);
-
   return {
     status,
+    ingestionStatus: status === 'REJECTED_90D_UPLOAD_LIMIT' ? 'REJECTED_90D_UPLOAD_LIMIT' : 'ACCEPTED',
     httpStatus,
     applicableLookbackDays,
+    maxPostClickWindowDays: maxWindow,
     cookieExpired,
     liFatIdUsable,
     estimatedMatchProbability,
@@ -374,6 +248,98 @@ export function evaluateCapiSimulation(
     healthFactors,
     reasons,
     remediationAdvice,
-    generatedPayload,
+    generatedPayload: buildCapiPayload(input, liFatIdUsable),
+    conversionRule: buildConversionRule(input),
+    normalization: buildNormalization(input),
   };
+}
+
+function buildHealthFactors(
+  input: CapiSimulationInput,
+  ctx: { liFatIdUsable: boolean; cookieExpired: boolean; estimatedMatchProbability: number }
+): SignalHealthFactor[] {
+  const healthFactors: SignalHealthFactor[] = [];
+
+  let idPoints = 0;
+  let idStatus: SignalHealthFactor['status'] = 'CRITICAL';
+  let idDetail = 'No click ID or Lead Gen Form response is attached.';
+  if (ctx.liFatIdUsable && input.hasLeadUrn) {
+    idPoints = 40;
+    idStatus = 'GOOD';
+    idDetail = 'Click ID and user.lead are both present. Simulator estimate, not a LinkedIn score.';
+  } else if (ctx.liFatIdUsable || input.hasLeadUrn) {
+    idPoints = 34;
+    idStatus = 'GOOD';
+    idDetail = ctx.liFatIdUsable
+      ? ctx.cookieExpired
+        ? 'Click ID was saved in the CRM, so it can still match for up to 365 days after the click.'
+        : 'Click ID is still inside the 30-day browser cookie window.'
+      : 'user.lead is set to a Lead Gen Form response URN.';
+  } else if (input.hasLiFatId && ctx.cookieExpired && !input.crmCachedLiFatId) {
+    idPoints = 4;
+    idStatus = 'CRITICAL';
+    idDetail = 'The cookie expired after 30 days and the click ID was not stored in the CRM.';
+  }
+  healthFactors.push({
+    label: 'Click ID and lead URN',
+    points: idPoints,
+    maxPoints: 40,
+    status: idStatus,
+    detail: idDetail,
+  });
+
+  let piiPoints = 0;
+  if (input.hasPersonalEmail) piiPoints += 17;
+  if (input.hasWorkEmail) piiPoints += 4;
+  if (input.hasPhoneNumber) piiPoints += 2;
+  if (input.hasFirstLastName) piiPoints += 2;
+  piiPoints = Math.min(25, piiPoints);
+  healthFactors.push({
+    label: 'Contact identifiers',
+    points: piiPoints,
+    maxPoints: 25,
+    status: piiPoints >= 17 ? 'GOOD' : piiPoints > 0 ? 'WARN' : 'CRITICAL',
+    detail:
+      piiPoints >= 17
+        ? 'Personal email is included. The ~82% weight is a simulator estimate.'
+        : piiPoints > 0
+          ? 'Work email alone uses a simulator weight of ~25%. LinkedIn does not publish that rate.'
+          : 'No email, phone, or name is attached.',
+  });
+
+  let freshPoints = 0;
+  let freshStatus: SignalHealthFactor['status'] = 'CRITICAL';
+  let freshDetail = `Uploading ${input.uploadLagDays} days later is past the 90-day ingestion limit.`;
+  if (input.uploadLagDays <= 7) {
+    freshPoints = 25;
+    freshStatus = 'GOOD';
+    freshDetail = `Upload lag is ${input.uploadLagDays} days, inside the 90-day limit.`;
+  } else if (input.uploadLagDays <= 30) {
+    freshPoints = 20;
+    freshStatus = 'GOOD';
+    freshDetail = `Upload lag is ${input.uploadLagDays} days, inside the 90-day limit.`;
+  } else if (input.uploadLagDays <= LINKEDIN_CONSTANTS.CAPI_MAX_UPLOAD_CUTOFF_DAYS) {
+    freshPoints = 11;
+    freshStatus = 'WARN';
+    freshDetail = `Upload lag is ${input.uploadLagDays} days. Events older than 90 days are rejected.`;
+  }
+  healthFactors.push({
+    label: 'Upload freshness',
+    points: freshPoints,
+    maxPoints: 25,
+    status: freshStatus,
+    detail: freshDetail,
+  });
+
+  healthFactors.push({
+    label: 'eventId dedup',
+    points: 10,
+    maxPoints: 10,
+    status: 'GOOD',
+    detail: input.insightTagFiredSameEventId
+      ? 'Same eventId as the Insight Tag. LinkedIn counts one conversion in reporting. The CAPI call is still accepted.'
+      : 'A distinct eventId is set so this upload will not collapse into another event.',
+  });
+
+  return healthFactors;
 }

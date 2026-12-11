@@ -305,7 +305,7 @@ export function TabRoiAndFlow() {
             <div className="flex justify-between font-mono text-[11px] text-slate-400 tabular-nums">
               <span>15d</span>
               <span>30d Cookie Cliff</span>
-              <span>365d Window</span>
+              <span>365d click-ID map</span>
             </div>
           </div>
 

@@ -3,12 +3,15 @@ import { LINKEDIN_CONSTANTS } from './constants';
 
 let traceCounter = 100;
 
-export function buildStandardHeaders(): Record<string, string> {
+export function buildStandardHeaders(
+  extra?: Record<string, string>
+): Record<string, string> {
   return {
-    Authorization: 'Bearer <OAUTH_ACCESS_TOKEN>',
-    'LinkedIn-Version': LINKEDIN_CONSTANTS.API_VERSIONING_HEADER,
+    Authorization: 'Bearer <ACCESS_TOKEN>',
+    'Linkedin-Version': LINKEDIN_CONSTANTS.API_VERSIONING_HEADER,
     'X-Restli-Protocol-Version': LINKEDIN_CONSTANTS.API_PROTOCOL_VERSION,
     'Content-Type': 'application/json',
+    ...extra,
   };
 }
 
@@ -22,6 +25,8 @@ export function createTraceEvent(params: {
   payload: Record<string, unknown>;
   dryRun?: boolean;
   timestampOverride?: string;
+  headers?: Record<string, string>;
+  response?: Record<string, unknown>;
 }): ApiTraceEvent {
   traceCounter += 1;
   return {
@@ -34,8 +39,9 @@ export function createTraceEvent(params: {
     policyStatus: params.policyStatus,
     httpStatus: params.httpStatus,
     summary: params.summary,
-    headers: buildStandardHeaders(),
+    headers: buildStandardHeaders(params.headers),
     payload: params.payload,
+    response: params.response,
   };
 }
 
@@ -49,12 +55,12 @@ export function evaluateDevTierWriteGuard(activeWriteAccounts: number): {
     return {
       allowed: false,
       limit,
-      message: `Advertising API Development Tier caps write operations at ${limit} ad accounts (+ 1 test account). Mutation blocked in DRY_RUN guardrail.`,
+      message: `Development tier can edit at most ${limit} ad accounts you administer, and can create ${LINKEDIN_CONSTANTS.DEV_TIER_TEST_ACCOUNT_CREATE_LIMIT} test ad account. This plan names ${activeWriteAccounts} write accounts, so the simulated write is blocked. Reads are not capped the same way. This limit is an app access tier in the Developer Portal, not a query parameter.`,
     };
   }
   return {
     allowed: true,
     limit,
-    message: `Within Development Tier quota (${activeWriteAccounts}/${limit} write-enabled ad accounts).`,
+    message: `Within the Development tier edit cap (${activeWriteAccounts}/${limit} ad accounts). Create limit is ${LINKEDIN_CONSTANTS.DEV_TIER_TEST_ACCOUNT_CREATE_LIMIT} test ad account. There is no sandbox; these calls would hit production.`,
   };
 }
