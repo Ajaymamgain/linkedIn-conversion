@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useSimulation } from '../../context/SimulationContext';
 import { INDUSTRY_BENCHMARK_PRESETS } from '../../lib/engine/roiEngine';
 import { formatUsd } from '../../lib/strategyBrief';
-import { STRATEGY_CALL_URL } from '../../lib/siteConfig';
 import {
   agentMoves,
   buildShare,
+  challengeLesson,
   encodeShare,
   profileFromIndustry,
   scorePlan,
@@ -58,6 +58,7 @@ export function CustomerBench() {
   });
   const tone = score.points >= 80 ? 'text-emerald-600' : score.points >= 40 ? 'text-amber-600' : 'text-red-600';
   const industry = INDUSTRY_BENCHMARK_PRESETS.find((item) => item.id === profile.industryId);
+  const lesson = challengeLesson(state.challengeId, score.points, score.max);
 
   async function copyLink() {
     const share = buildShare({
@@ -67,6 +68,7 @@ export function CustomerBench() {
       lag: state.capiInput.uploadLagDays,
       window: state.capiInput.postClickAttributionWindowDays,
       challenge: state.challengeId,
+      knobs: state.spendKnobs,
     });
     const search = withPlayParam(window.location.search, encodeShare(share));
     const url = `${window.location.origin}${window.location.pathname}?${search}`;
@@ -203,6 +205,12 @@ export function CustomerBench() {
             <div className="text-xs font-semibold text-slate-900">Score my plan</div>
             <div className="text-[11px] text-slate-500">Grade the numbers that are on the funnel now.</div>
           </button>
+          {lesson && (
+            <article className={`rounded-xl border px-3 py-2 ${lesson.learned ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
+              <div className="text-xs font-semibold text-slate-900">{lesson.title}</div>
+              <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">{lesson.body}</p>
+            </article>
+          )}
         </div>
 
         <div className="flex-1 rounded-xl bg-slate-50 border border-slate-200 p-4">
@@ -210,7 +218,7 @@ export function CustomerBench() {
           <h3 className="mt-1 text-base font-semibold text-slate-900">Next move for {companyDraft.trim() || profile.company}</h3>
           {moves.length === 0 ? (
             <p className="mt-2 text-sm text-slate-700">
-              This plan clears the checks in the score. Dollar results are still a planning estimate. Book a strategy call if you want them pressure-tested against your CRM.
+              This plan clears the checks in the score. Dollar results are still a planning estimate. Read the spend chain to see which assumption is doing the work.
             </p>
           ) : (
             <ul className="mt-3 space-y-3">
@@ -219,6 +227,7 @@ export function CustomerBench() {
                   <div className="flex-1">
                     <div className="text-sm font-semibold text-slate-900">{move.title}</div>
                     <p className="text-xs text-slate-600 leading-relaxed">{move.detail}</p>
+                    <p className="mt-1 text-[11px] text-slate-500 leading-relaxed">Why. {move.why}</p>
                   </div>
                   <button
                     type="button"
@@ -259,14 +268,6 @@ export function CustomerBench() {
         >
           Print or save PDF
         </button>
-        <a
-          href={STRATEGY_CALL_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="px-3 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg"
-        >
-          Book a strategy call
-        </a>
       </div>
       {sharedUrl && (
         <label className="block text-[11px] text-slate-500">
@@ -305,9 +306,13 @@ export function CustomerBench() {
           </ul>
         )}
         <p>
-          People counts use a 70% planning estimate. The 300-person list minimum, the 90-day upload cutoff, and the credit-window lengths are LinkedIn rules. Nothing here was sent to LinkedIn.
+          People counts use a 70% planning estimate. The 300-person list minimum, the 90-day upload cutoff, and the credit-window lengths are LinkedIn rules. CPM, CTR, and form rate are published benchmarks, not LinkedIn rates. Nothing here was sent to LinkedIn.
         </p>
-        <p>Book a strategy call: {STRATEGY_CALL_URL}</p>
+        {lesson && (
+          <p>
+            {lesson.title}. {lesson.body}
+          </p>
+        )}
       </article>
     </section>
   );

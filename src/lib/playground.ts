@@ -3,6 +3,7 @@ import { INITIAL_TARGET_ACCOUNTS } from './mockData';
 import { INDUSTRY_BENCHMARK_PRESETS, type RoiSimulatorInput } from './engine/roiEngine';
 import { calculateStageMetrics } from './engine/abmEngine';
 import { allowedPostClickWindows, clampPostClickWindow } from './engine/constants';
+import { sanitizeSpendKnobs, type SpendKnobs } from './spendChain';
 
 /** Sample account dollars in the story were written against the Enterprise SaaS deal size. */
 export const SAMPLE_ACV = 110_000;
@@ -43,6 +44,11 @@ export interface PlayShare {
   lag: number;
   window: number;
   challenge: ChallengeId | null;
+  cpm: number;
+  ctrPct: number;
+  leadFormPct: number;
+  nonIcpPct: number;
+  leadToMqlPct: number;
 }
 
 export interface PersonalizedPlan {
@@ -85,6 +91,7 @@ export interface AgentMove {
   id: AgentMoveId;
   title: string;
   detail: string;
+  why: string;
   applyLabel: string;
 }
 
@@ -357,6 +364,7 @@ export function agentMoves(input: {
       title: 'Bring the CRM upload inside 90 days',
       detail:
         'LinkedIn rejects this upload. Set the lag to 1 day so a closed deal can be considered. The 90-day cutoff is a LinkedIn rule.',
+      why: 'A deal that is real in the CRM still never enters LinkedIn reporting if the event is older than 90 days. The credit window cannot rescue a rejected upload.',
       applyLabel: 'Set upload lag to 1 day',
     });
   }
@@ -369,6 +377,7 @@ export function agentMoves(input: {
       detail: covers
         ? `The sales cycle is ${input.capi.daysSinceTouchpoint} days. A ${input.capi.postClickAttributionWindowDays}-day window accepts the deal and does not credit it.`
         : `This milestone allows ${next} days at most. A ${input.capi.daysSinceTouchpoint}-day cycle still falls outside that window.`,
+      why: 'B2B cycles often outlast the 30-day window a new conversion rule starts with. LinkedIn can accept the file and still leave the revenue uncredited.',
       applyLabel: covers ? `Set the window to ${next} days` : `Set the window to ${next} days`,
     });
   }
@@ -378,6 +387,7 @@ export function agentMoves(input: {
       title: 'Update lists when the CRM changes',
       detail:
         'A weekly file leaves closed accounts in market until someone uploads. Live sync removes them in this simulator. The waste dollars are a planning estimate.',
+      why: 'Suppression only saves money once LinkedIn is holding the new list. Until the file is replaced, you keep paying to reach people who already bought or were disqualified.',
       applyLabel: 'Switch to live CRM sync',
     });
   }
@@ -390,6 +400,7 @@ export function agentMoves(input: {
       id: 'clear_floor',
       title: 'Grow the list until LinkedIn will run it',
       detail: `In-pipeline needs 300 matched people before ads run, and the exclusion list needs 300 before closed accounts drop off. A list of ${fix.targetAccounts.toLocaleString()} accounts with a committee of ${fix.committeeSize} clears both in this estimate. The 300 is a LinkedIn rule. The people count is not.`,
+      why: 'A paused list does not deliver and does not exclude. The budget you hoped to aim at open pipeline, or to pull off closed accounts, sits still.',
       applyLabel: `Use ${fix.targetAccounts.toLocaleString()} accounts`,
     });
   }
@@ -418,6 +429,28 @@ export function applyAgentMove(
   return null;
 }
 
+export function challengeLesson(
+  id: ChallengeId | null,
+  points: number,
+  max: number
+): { title: string; body: string; learned: boolean } | null {
+  if (id === 'leaky') {
+    return {
+      learned: points >= max,
+      title: points >= max ? 'Lesson learned' : 'What this challenge is teaching',
+      body: 'A weekly file keeps paying to reach accounts that already closed or were disqualified. Live CRM sync takes them out when the stage changes. The dollars are a planning estimate. The delay is the manual process.',
+    };
+  }
+  if (id === 'rescue') {
+    return {
+      learned: points >= max,
+      title: points >= max ? 'Lesson learned' : 'What this challenge is teaching',
+      body: 'LinkedIn rejects an upload older than 90 days. A credit window shorter than the sales cycle can still accept the file and leave the deal uncredited. Both have to be fixed. A longer window does not override the 90-day cutoff.',
+    };
+  }
+  return null;
+}
+
 export function buildShare(input: {
   profile: ProspectProfile;
   mode: ArchitectureMode;
@@ -425,8 +458,10 @@ export function buildShare(input: {
   lag: number;
   window: number;
   challenge: ChallengeId | null;
+  knobs?: Partial<SpendKnobs>;
 }): PlayShare {
   const profile = sanitizeProfile(input.profile);
+  const knobs = sanitizeSpendKnobs(input.knobs);
   return {
     v: 1,
     company: profile.company,
@@ -441,6 +476,11 @@ export function buildShare(input: {
     lag: clampInt(input.lag, LIMITS.lag[0], LIMITS.lag[1]),
     window: input.window,
     challenge: input.challenge,
+    cpm: knobs.cpm,
+    ctrPct: knobs.ctrPct,
+    leadFormPct: knobs.leadFormPct,
+    nonIcpPct: knobs.nonIcpPct,
+    leadToMqlPct: knobs.leadToMqlPct,
   };
 }
 
@@ -477,6 +517,18 @@ export function sanitizeShare(value: unknown): PlayShare | null {
     lag: 0,
     window: 30,
     challenge: raw.challenge,
+    cpm: 63,
+    ctrPct: 0.67,
+    leadFormPct: 5.9,
+    nonIcpPct: 20,
+    leadToMqlPct: 40,
+  });
+  const knobs = sanitizeSpendKnobs({
+    cpm: raw.cpm,
+    ctrPct: raw.ctrPct,
+    leadFormPct: raw.leadFormPct,
+    nonIcpPct: raw.nonIcpPct,
+    leadToMqlPct: raw.leadToMqlPct,
   });
   return {
     v: 1,
@@ -492,6 +544,7 @@ export function sanitizeShare(value: unknown): PlayShare | null {
     lag: clampInt(Number(raw.lag), LIMITS.lag[0], LIMITS.lag[1]),
     window: clampPostClickWindow('QUALIFIED_LEAD', Number(raw.window)),
     challenge: raw.challenge,
+    ...knobs,
   };
 }
 

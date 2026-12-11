@@ -13,6 +13,7 @@ import {
   profileFromIndustry,
   readPlayParam,
   sanitizeProfile,
+  sanitizeShare,
   scorePlan,
   splitAccountTiers,
   suggestFloorFix,
@@ -231,5 +232,26 @@ describe('share state', () => {
     expect(search.startsWith('dev=1')).toBe(true);
     expect(readPlayParam(`?${search}`)?.challenge).toBe('leaky');
     expect(readPlayParam('?dev=1')).toBeNull();
+  });
+
+  it('fills spend knobs when an older link omits them', () => {
+    const decoded = sanitizeShare({
+      v: 1,
+      company: 'Northwind',
+      industryId: 'enterprise_saas',
+      acv: 110000,
+      cycle: 145,
+      budget: 45000,
+      accounts: 80,
+      committee: 22,
+      mode: 'API_NATIVE',
+      threshold: 4,
+      lag: 1,
+      window: 90,
+      challenge: null,
+    });
+    expect(decoded?.cpm).toBe(63);
+    expect(decoded?.ctrPct).toBe(0.67);
+    expect(decoded?.leadFormPct).toBe(5.9);
   });
 });

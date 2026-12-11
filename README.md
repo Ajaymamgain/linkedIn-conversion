@@ -33,13 +33,15 @@ The published site is [https://ajaymamgain.github.io/linkedIn-conversion/](https
 
 The plan opens on the **Enterprise SaaS** starting point: $45,000 a month, a $110,000 average deal, a 145-day sales cycle, a buying committee of 22, and 80 target accounts.
 
-1. **Your company.** Pick an industry or type a company, deal size, sales cycle, monthly budget, target-account count, and buying-committee size. The funnel uses those numbers. Two challenges score the result: fix a weekly-file leak, or rescue a deal whose upload is older than 90 days. Copy a link to the plan, or print it. **Book a strategy call** uses the URL in `src/lib/siteConfig.ts`.
-2. **Funnel.** Play, pause, step, and scrub a week-by-week flow of accounts. Lists under 300 people pause. Late uploads and short credit windows branch off. Inject a visit, a Lead Gen Form, a closed deal, or a rival ad.
-3. **Audiences.** Company list, contact list, and website visitors. LinkedIn will not run or exclude a list until 300 people match. The people counts use a 70% planning estimate.
-4. **Content.** Company posts worth sponsoring.
-5. **Leads.** The same account actions, listed so a team can walk every name.
-6. **Credit.** The click cookie lasts 30 days. Saving the click ID in the CRM can keep the match for a year. The credit window starts at 30 days and you choose a longer one where LinkedIn allows it. An upload older than 90 days is not credited.
-7. **Results.** Spend still hitting closed accounts, the return model, and competitor ads that have stayed in market.
+1. **Strategy.** What closed-loop LinkedIn ABM is, the problems it solves, and a glossary. Rules and planning definitions are labeled differently.
+2. **Your company.** Pick an industry or type a company, deal size, sales cycle, monthly budget, target-account count, and buying-committee size. Two challenges score the result and end with a lesson: fix a weekly-file leak, or rescue a deal whose upload is older than 90 days. Copy a link, or print the summary.
+3. **Spend → pipeline.** Monthly budget becomes impressions, engaged members, leads, pipeline, and credited revenue. CPM, CTR, and form rate are cited benchmarks. The 300-member pause, the 90-day cutoff, and the credit window are LinkedIn rules.
+4. **Funnel.** Play, pause, step, and scrub a week-by-week flow of accounts. Lists under 300 people pause. Late uploads and short credit windows branch off. Inject a visit, a Lead Gen Form, a closed deal, or a rival ad.
+5. **Audiences.** Company list, contact list, and website visitors. LinkedIn will not run or exclude a list until 300 people match. The people counts use a 70% planning estimate.
+6. **Content.** Company posts worth sponsoring.
+7. **Leads.** The same account actions, listed so a team can walk every name.
+8. **Credit.** The click cookie lasts 30 days. Saving the click ID in the CRM can keep the match for a year. The credit window starts at 30 days and you choose a longer one where LinkedIn allows it. An upload older than 90 days is not credited.
+9. **Results.** Spend still hitting closed accounts, the return model, and competitor ads that have stayed in market.
 
 Dollar figures, match rates, and audience sizes are labeled **planning estimates**. LinkedIn rules are labeled as rules.
 
