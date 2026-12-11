@@ -39,7 +39,11 @@ const AD_FORMATS: FormatFilter[] = [
   'Single Image',
 ];
 
-export function Tab3OrganicAndCompetitor() {
+export function Tab3OrganicAndCompetitor({
+  part = 'all',
+}: {
+  part?: 'content' | 'competitors' | 'all';
+} = {}) {
   const { state, dispatch, stageMetrics } = useSimulation();
   const { organicThreshold, organicPosts, competitorAds } = state;
 
@@ -87,35 +91,37 @@ export function Tab3OrganicAndCompetitor() {
     return map;
   }, [stageMetrics]);
 
+  const showContent = part === 'all' || part === 'content';
+  const showCompetitors = part === 'all' || part === 'competitors';
+
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {part === 'all' && (
       <div className="pb-5 border-b border-slate-200 max-w-3xl">
         <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">
-          03. Top Organic Content &amp; Competitor Ad Radar
+          Content and competitor ads
         </h2>
         <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-          Automatically turn your leadership team’s strongest organic LinkedIn posts into paid
-          Thought Leader Ads, while tracking which competitor campaigns have been running longest
-          so you can counter them in key funnel stages.
+          Turn the strongest company posts into sponsored posts, then review ads competitors
+          have kept running.
         </p>
       </div>
+      )}
 
-      {/* Balanced 2-Column Split */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* LEFT PANEL: Organic-to-Paid Booster */}
+      <div className={`grid grid-cols-1 gap-6 items-start ${showContent && showCompetitors ? 'xl:grid-cols-12' : ''}`}>
+        {showContent && (
         <section
-          aria-label="Organic-to-Paid Booster"
-          className="xl:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden"
+          aria-label="Sponsored posts"
+          className={`${showCompetitors ? 'xl:col-span-6' : ''} bg-white border border-slate-200 rounded-xl overflow-hidden`}
         >
           <div className="p-5 sm:p-6 border-b border-slate-200 space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Organic-to-Paid Booster
+                  Posts worth sponsoring
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Spot winning executive &amp; company posts that beat your engagement benchmark
+                  Company posts that beat your engagement benchmark can become sponsored posts
                 </p>
               </div>
               <div className="text-right font-mono text-xs tabular-nums shrink-0">
@@ -296,20 +302,21 @@ export function Tab3OrganicAndCompetitor() {
             })}
           </div>
         </section>
+        )}
 
-        {/* RIGHT PANEL: Competitor Ad Radar */}
+        {showCompetitors && (
         <section
-          aria-label="Competitor Ad Radar"
-          className="xl:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden"
+          aria-label="Competitor ads"
+          className={`${showContent ? 'xl:col-span-6' : ''} bg-white border border-slate-200 rounded-xl overflow-hidden`}
         >
           <div className="p-5 sm:p-6 border-b border-slate-200 space-y-4">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Competitor Ad Radar
+                  Competitor ads
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Ads running 45+ days signal proven competitor winners worth countering
+                  Ads still running after 45 days are the ones buyers have already seen
                 </p>
               </div>
               <div className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 tabular-nums shrink-0">
@@ -459,6 +466,7 @@ export function Tab3OrganicAndCompetitor() {
             )}
           </div>
         </section>
+        )}
       </div>
     </div>
   );

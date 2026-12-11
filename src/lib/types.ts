@@ -6,7 +6,16 @@ export type CrmStage = 'DISCOVERY' | 'EVALUATION' | 'PROPOSAL' | 'CLOSED_WON' | 
 
 export type ArchitectureMode = 'API_NATIVE' | 'MANUAL_AGENCY';
 
-export type ActiveTab = 'access' | 'roi' | 'abm' | 'capi' | 'organic' | 'trace';
+export type ActiveTab =
+  | 'plan'
+  | 'accounts'
+  | 'audiences'
+  | 'content'
+  | 'leads'
+  | 'attribution'
+  | 'results'
+  | 'access'
+  | 'trace';
 
 /** Conversion rule `type` values from the LinkedIn Conversions API schema. */
 export type ConversionType =

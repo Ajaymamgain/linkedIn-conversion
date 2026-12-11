@@ -31,7 +31,7 @@ export function SignalHealthScorecard({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            Simulator health score
+            How ready this deal is to match
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             A planning estimate from identifier coverage and upload lag. LinkedIn does not

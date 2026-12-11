@@ -27,6 +27,13 @@ import type { AccountState } from '../../lib/types';
 import { LINKEDIN_CONSTANTS } from '../../lib/engine/constants';
 import { AudienceFloorBadge } from '../shared/AudienceFloorBadge';
 
+const STAGE_LABEL: Record<AccountState, string> = {
+  COLD: 'Cold',
+  ENGAGED: 'Engaged',
+  IN_PIPELINE: 'In pipeline',
+  SUPPRESSED: 'Closed',
+};
+
 const STAGE_FILTERS: { id: 'ALL' | AccountState; label: string }[] = [
   { id: 'ALL', label: 'All Accounts' },
   { id: 'COLD', label: 'Cold' },
@@ -35,7 +42,11 @@ const STAGE_FILTERS: { id: 'ALL' | AccountState; label: string }[] = [
   { id: 'SUPPRESSED', label: 'Suppressed' },
 ];
 
-export function Tab1AbmStateMachine() {
+export function Tab1AbmStateMachine({
+  part = 'all',
+}: {
+  part?: 'setup' | 'audiences' | 'leads' | 'spend' | 'all';
+} = {}) {
   const { state, dispatch, stageMetrics, wastedSpend } = useSimulation();
   const { abmConfig, accounts } = state;
   const [stageFilter, setStageFilter] = useState<'ALL' | AccountState>('ALL');
@@ -81,20 +92,26 @@ export function Tab1AbmStateMachine() {
     abmConfig.tierCounts.TIER_2 +
     abmConfig.tierCounts.TIER_3;
 
+  const showSetup = part === 'all' || part === 'setup';
+  const showAudiences = part === 'all' || part === 'audiences';
+  const showSpend = part === 'all' || part === 'spend';
+  const showLeads = part === 'all' || part === 'leads';
+
   return (
     <div className="space-y-8">
-      {/* Module Title & Architecture Mode Switch */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-slate-200">
+      {(part === 'all' || showSetup) && (
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-2">
+        {part === 'all' && (
         <div className="max-w-2xl">
           <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">
-            01. Account Funnel &amp; Wasted Ad Spend
+            Account funnel and wasted ad spend
           </h2>
           <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-            Compare manual weekly audience uploads against automated CRM syncing. See how
-            LinkedIn pauses audiences under 300 people and how upload delays waste ad spend on
-            closed accounts.
+            Compare a weekly list upload with a live CRM sync. LinkedIn pauses a list under
+            300 people. A late list keeps spend on accounts that already closed.
           </p>
         </div>
+        )}
 
         {/* Segmented Workflow Mode Switch + Reset */}
         <div className="flex flex-wrap items-center gap-3">
@@ -137,8 +154,9 @@ export function Tab1AbmStateMachine() {
           </button>
         </div>
       </div>
+      )}
 
-      {/* Parameter Control Strip */}
+      {showSetup && (
       <section
         aria-label="Simulation parameters"
         className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6"
@@ -238,7 +256,7 @@ export function Tab1AbmStateMachine() {
             />
             <div className="flex justify-between text-[11px] font-mono text-slate-400 tabular-nums">
               <span>6</span>
-              <span>Simulator match assumption: 70%</span>
+              <span>Planning estimate: 70%</span>
               <span>40</span>
             </div>
           </div>
@@ -289,9 +307,9 @@ export function Tab1AbmStateMachine() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* 300-Person Minimum Audience Alert Banner */}
-      {blockedStages.length > 0 && (
+      {showAudiences && blockedStages.length > 0 && (
         <div
           role="alert"
           className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -303,7 +321,7 @@ export function Tab1AbmStateMachine() {
             />
             <div className="space-y-1">
               <div className="text-sm font-semibold text-amber-950">
-                Ads Paused: {blockedStages.map((s) => s.label).join(', ')} is under LinkedIn’s
+                Ads paused: {blockedStages.map((s) => s.label).join(', ')} are under LinkedIn’s
                 300-person minimum
               </div>
               <p className="text-xs sm:text-sm text-amber-900/85">
@@ -311,9 +329,9 @@ export function Tab1AbmStateMachine() {
                 <span className="font-mono font-semibold tabular-nums">
                   {LINKEDIN_CONSTANTS.MATCHED_AUDIENCE_MIN_MEMBERS}
                 </span>{' '}
-                matched decision-makers in an audience before ads can serve (Accounts &times;
-                Buying Committee &times; a 70% simulator match assumption). Add more target accounts, broaden
-                job titles, or combine smaller stages.
+                matched people before ads can run. The people count is a planning estimate:
+                accounts times buying committee times 70%. Add accounts, broaden job titles, or
+                combine smaller lists.
               </p>
             </div>
           </div>
@@ -323,8 +341,7 @@ export function Tab1AbmStateMachine() {
         </div>
       )}
 
-      {/* Manual Agency Mode Pending Upload Queue Banner */}
-      {abmConfig.mode === 'MANUAL_AGENCY' && (
+      {showSetup && abmConfig.mode === 'MANUAL_AGENCY' && (
         <div className="bg-red-50/70 border border-red-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <Clock className="w-5 h-5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
@@ -353,8 +370,8 @@ export function Tab1AbmStateMachine() {
         </div>
       )}
 
-      {/* 4-Column Dynamic Funnel Stage Flow */}
-      <section aria-label="4-stage ABM funnel monitor">
+      {showAudiences && (
+      <section aria-label="Audience sizes by buying stage">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {stageMetrics.map((stage, idx) => {
             const isBlocked = stage.deliveryStatus === 'DELIVERY_BLOCKED';
@@ -407,7 +424,7 @@ export function Tab1AbmStateMachine() {
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] text-slate-500">Matched (simulator 70%)</div>
+                      <div className="text-[11px] text-slate-500">People (planning estimate)</div>
                       <div
                         className={`mt-0.5 font-mono text-2xl font-semibold tabular-nums ${
                           isBlocked ? 'text-amber-700' : 'text-slate-900'
@@ -422,7 +439,7 @@ export function Tab1AbmStateMachine() {
                   {(isBlocked || !isSuppressed) && (
                     <div className="mt-4 space-y-1.5">
                       <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono tabular-nums">
-                        <span>300-member floor</span>
+                        <span>300 people needed</span>
                         <span>{Math.min(999, fillPct)}%</span>
                       </div>
                       <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
@@ -451,8 +468,9 @@ export function Tab1AbmStateMachine() {
           })}
         </div>
       </section>
+      )}
 
-      {/* Wasted Spend Delta & Agency vs. Automated Sync Comparison */}
+      {showSpend && (
       <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
@@ -469,8 +487,8 @@ export function Tab1AbmStateMachine() {
                 <span className="font-mono tabular-nums">
                   {wastedSpend.averageLagDays} days
                 </span>{' '}
-                after closing. Automated CRM syncing stops spend immediately. These dollar
-                figures are a simulator estimate. LinkedIn does not calculate lag waste.
+                after closing. A live CRM sync stops that spend. These dollars are a planning
+                estimate. LinkedIn does not report this lag waste.
               </p>
             </div>
 
@@ -554,17 +572,18 @@ export function Tab1AbmStateMachine() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* Interactive Target Accounts Workbench */}
+      {showLeads && (
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              Test Live Account Activity
+              Try a buying-committee moment
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Click any action below to see how buyer engagement, lead forms, or closed deals
-              automatically shift accounts and protect ad budget.
+              Record a visit, a Lead Gen Form, or a closed deal and watch the account move.
+              A Lead Gen Form is the form a buyer fills in on LinkedIn.
             </p>
           </div>
 
@@ -626,7 +645,7 @@ export function Tab1AbmStateMachine() {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                     <span>
                       Stage:{' '}
-                      <strong className="font-mono text-slate-800">{acc.state}</strong>
+                      <strong className="text-slate-800">{STAGE_LABEL[acc.state]}</strong>
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono tabular-nums">
@@ -642,13 +661,22 @@ export function Tab1AbmStateMachine() {
                       </strong>
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>CRM: {acc.crmStage.replace('_', ' ')}</span>
+                    <span>
+                      CRM:{' '}
+                      {acc.crmStage
+                        .toLowerCase()
+                        .replaceAll('_', ' ')
+                        .replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                    </span>
                     {isPendingCsv && (
                       <>
                         <span aria-hidden="true">·</span>
                         <span className="inline-flex items-center gap-1 font-medium text-red-700">
                           <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                          Waiting for weekly upload &rarr; {acc.pendingManualState}
+                          Waiting for the weekly list
+                          {acc.pendingManualState
+                            ? ` → ${STAGE_LABEL[acc.pendingManualState]}`
+                            : ''}
                         </span>
                       </>
                     )}
@@ -722,7 +750,9 @@ export function Tab1AbmStateMachine() {
           {filteredAccounts.length === 0 && (
             <div className="px-6 py-10 text-center text-sm text-slate-500">
               No sample accounts currently in the{' '}
-              <span className="font-mono font-medium text-slate-700">{stageFilter}</span>{' '}
+              <span className="font-medium text-slate-700">
+                {stageFilter === 'ALL' ? 'selected' : STAGE_LABEL[stageFilter]}
+              </span>{' '}
               stage. Try another filter or advance an account from an earlier stage.
             </div>
           )}
@@ -738,10 +768,11 @@ export function Tab1AbmStateMachine() {
             </span>
           </div>
           <span className="font-mono tabular-nums hidden sm:inline">
-            Simulator match assumption: 70% · Min audience: 300
+            Planning estimate: 70% match · LinkedIn minimum: 300 people
           </span>
         </div>
       </section>
+      )}
     </div>
   );
 }

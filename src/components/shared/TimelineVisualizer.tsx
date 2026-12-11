@@ -22,8 +22,8 @@ const MILESTONES = [
   { day: 0, label: 'Day 0', sub: 'Ad Click / Form' },
   { day: 30, label: 'Day 30', sub: 'Cookie Expires' },
   { day: 90, label: 'Day 90', sub: 'CRM Upload Limit' },
-  { day: 180, label: 'Day 180', sub: 'Optional on qualified types' },
-  { day: 365, label: 'Day 365', sub: 'Optional on qualified types' },
+  { day: 180, label: 'Day 180', sub: 'Only some milestones' },
+  { day: 365, label: 'Day 365', sub: 'Only some milestones' },
 ];
 
 export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
@@ -52,10 +52,10 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <h3 className="text-base font-semibold text-slate-900">
-            B2B Deal &amp; Attribution Timeline (Day 0 &ndash; Day 400)
+            When this deal can still get credit
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Rule post-click window:{' '}
+            Credit window:{' '}
             <span className="font-mono font-semibold text-slate-800 tabular-nums">
               {result.applicableLookbackDays} days
             </span>{' '}

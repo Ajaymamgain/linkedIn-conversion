@@ -29,7 +29,7 @@ function formatUsd(value: number): string {
   return `$${Math.round(value).toLocaleString()}`;
 }
 
-export function TabRoiAndFlow() {
+export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {}) {
   const { state, dispatch, roiSavings } = useSimulation();
   const { roiInput, activeIndustryId, activeRoiPresetId } = state;
 
@@ -39,7 +39,7 @@ export function TabRoiAndFlow() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Quick Reset */}
+      {!embedded && (
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="max-w-2xl">
           <h1 className="text-2xl sm:text-[30px] font-bold tracking-tight text-slate-900">
@@ -61,8 +61,9 @@ export function TabRoiAndFlow() {
           <span>Reset Model</span>
         </button>
       </div>
+      )}
 
-      {/* Industry Benchmark Preset Selector (Hydrates Entire Simulator) */}
+      {!embedded && (
       <section aria-label="Industry benchmark presets" className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
@@ -112,9 +113,10 @@ export function TabRoiAndFlow() {
             );
           })}
         </div>
+      </section>
+      )}
 
-        {/* Compact Operational Stress-Test Strip */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-slate-500 font-medium">Or test a workflow scenario:</span>
           {ROI_PRESET_SCENARIOS.map((preset) => {
             const isActive = activeRoiPresetId === preset.id;
@@ -135,8 +137,7 @@ export function TabRoiAndFlow() {
               </button>
             );
           })}
-        </div>
-      </section>
+      </div>
 
       {/* Full-Width 4-Column Executive KPI Strip */}
       <section
@@ -765,18 +766,18 @@ export function TabRoiAndFlow() {
               <div className="flex items-center gap-4 text-xs font-semibold">
                 <button
                   type="button"
-                  onClick={() => scrollToSection('abm')}
+                  onClick={() => scrollToSection('accounts')}
                   className="inline-flex items-center gap-1 text-[#0A66C2] hover:text-[#004182] whitespace-nowrap"
                 >
-                  <span>Explore Funnel &amp; Spend</span>
+                  <span>Review accounts</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollToSection('capi')}
+                  onClick={() => scrollToSection('attribution')}
                   className="inline-flex items-center gap-1 text-[#0A66C2] hover:text-[#004182] whitespace-nowrap"
                 >
-                  <span>Explore Deal Attribution</span>
+                  <span>Review credit windows</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
