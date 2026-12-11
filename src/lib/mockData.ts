@@ -257,7 +257,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
     shortLabel: 'Day 210 · Enterprise Deal Won',
     title: 'Day 210 Closed-Won — Valid when the rule is set to 365 days',
     description:
-      'PURCHASE conversion rule is explicitly set to a 365-day post-click window. The default 30-day window would accept the upload and not attribute it.',
+      'This closed deal is on day 210, and the credit window is set to 365 days. The usual 30-day window would keep the upload and would not credit the ads.',
     input: {
       daysSinceTouchpoint: 210,
       uploadLagDays: 1,
@@ -279,7 +279,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
     shortLabel: 'Work Email Only · Low Match',
     title: 'Work Email Only — Low Match Warning',
     description:
-      'Only a corporate email was shared. The API still accepts the event. The ~25% figure is a simulator match estimate, not a LinkedIn statistic.',
+      'Only a work email was shared. LinkedIn will keep the upload. About 25% is a planning estimate of how many of these buyers match, not a LinkedIn score.',
     input: {
       daysSinceTouchpoint: 38,
       uploadLagDays: 3,
@@ -323,7 +323,7 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     authorRole: 'VP of Marketing Operations',
     headline: 'Surviving Day 30: How to prove LinkedIn ROI on 4-month enterprise deals',
     excerpt:
-      'The li_fat_id cookie lasts 30 days. LinkedIn keeps the click-ID mapping for 365 days if you store it. A PURCHASE rule still needs its post-click window set to 365 or the deal is accepted and not attributed.',
+      'The LinkedIn click cookie lasts 30 days. Save that click in the CRM and the match can last a year. A closed deal still needs a credit window long enough to cover the sales cycle, or the ads will not get credit.',
     publishedAgo: '4 days ago',
     format: 'Executive Text',
     impressions: 19650,
@@ -374,7 +374,7 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     authorRole: 'VP of Revenue Marketing',
     headline: 'The 90-day attribution trap: Why quarterly CRM uploads get ignored',
     excerpt:
-      'A PURCHASE rule can use a 365-day post-click window, but the Conversions API still rejects the upload when conversionHappenedAt is older than 90 days.',
+      'A closed deal can use a credit window of up to a year. LinkedIn still will not credit it if the CRM upload arrives more than 90 days after the deal.',
     publishedAgo: '11 days ago',
     format: 'Document Carousel',
     impressions: 24100,
@@ -450,7 +450,7 @@ export const INITIAL_COMPETITOR_ADS: CompetitorAd[] = [
     daysActive: 19,
     targetFunnelStage: 'ENGAGED',
     estimatedSpendTier: 'Testing',
-    counterPlayIdea: 'Highlight transparent API-native architecture with zero per-seat markup.',
+    counterPlayIdea: 'Answer with a clear pricing story and no per-seat markup.',
   },
   {
     id: 'comp_5',
@@ -463,7 +463,7 @@ export const INITIAL_COMPETITOR_ADS: CompetitorAd[] = [
     targetFunnelStage: 'IN_PIPELINE',
     estimatedSpendTier: 'Active Scale',
     counterPlayIdea:
-      'Show economic buyers a PURCHASE conversion rule set to a 365-day post-click window. The 365-day value is a rule setting, not an automatic window.',
+      'Show finance a credit window long enough for a year-long deal, and say plainly that the longer window is a setting you choose.',
   },
   {
     id: 'comp_6',

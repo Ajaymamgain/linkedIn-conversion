@@ -29,6 +29,7 @@ import {
   flushManualCsvSync,
 } from '../lib/engine/abmEngine';
 import { evaluateCapiSimulation } from '../lib/engine/capiEngine';
+import { formatStrategySummary } from '../lib/strategyBrief';
 import { createTraceEvent, evaluateDevTierWriteGuard } from '../lib/engine/traceLogger';
 import { OPENING_DMP_SEGMENT_COUNT, planAccessCall, type AccessCallId } from '../lib/engine/apiAccess';
 import {
@@ -94,7 +95,7 @@ type SimulationAction =
 function createInitialState(): SimulationState {
   const defaultIndustry = INDUSTRY_BENCHMARK_PRESETS[0];
   return {
-    activeTab: 'access',
+    activeTab: 'plan',
     activeIndustryId: defaultIndustry.id,
     abmConfig: {
       ...defaultIndustry.abmConfig,
@@ -739,7 +740,20 @@ interface SimulationContextValue {
   wastedSpend: WastedSpendReport;
   roiSavings: RoiSavingsBreakdown;
   capiResult: CapiSimulationResult;
+  exportPlan: () => void;
   exportScenarioJson: () => void;
+}
+
+function downloadText(body: string, filename: string, mime: string) {
+  const blob = new Blob([body], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
@@ -766,6 +780,20 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
     () => evaluateCapiSimulation(state.capiInput),
     [state.capiInput]
   );
+
+  const exportPlan = () => {
+    const industry = INDUSTRY_BENCHMARK_PRESETS.find((item) => item.id === state.activeIndustryId);
+    const markdown = formatStrategySummary({
+      industryName: industry?.name ?? 'Custom plan',
+      config: state.abmConfig,
+      metrics: stageMetrics,
+      capiInput: state.capiInput,
+      capi: capiResult,
+      waste: wastedSpend,
+      roi: roiSavings,
+    });
+    downloadText(markdown, `linkedin-abm-plan-${Date.now()}.md`, 'text/markdown');
+  };
 
   const exportScenarioJson = () => {
     const snapshot = {
@@ -795,17 +823,11 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
       executionTrace: state.traceEvents,
     };
 
-    const blob = new Blob([JSON.stringify(snapshot, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `linkedin-abm-capi-scenario-${Date.now()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadText(
+      JSON.stringify(snapshot, null, 2),
+      `linkedin-abm-technical-${Date.now()}.json`,
+      'application/json'
+    );
   };
 
   const value = useMemo<SimulationContextValue>(
@@ -816,6 +838,7 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
       wastedSpend,
       roiSavings,
       capiResult,
+      exportPlan,
       exportScenarioJson,
     }),
     [state, stageMetrics, wastedSpend, roiSavings, capiResult]

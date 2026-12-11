@@ -4,15 +4,17 @@ This document matches the app that ships in this repository. It is a Vite + Reac
 
 ## 1. What the app is
 
-A marketer uses it to plan:
+The default UI is a six-step plan for a marketing leader: accounts, audiences, sponsored posts, Lead Gen Forms, credit windows, and results. Endpoints, scopes, tiers, payloads, and the request log are hidden unless the URL includes `?dev=1`. That flag is not linked from the planner.
+
+The engines underneath still model:
 
 - matched-audience size against the 300-member floor, for inclusion and exclusion
 - a conversion rule (`POST /rest/conversions`) with a legal post-click window
-- the Conversions API body (`POST /rest/conversionEvents`) they would send from their server
+- the Conversions API body (`POST /rest/conversionEvents`) a server would send
 - Lead Sync reads and webhook registration, without pretending `rw_ads` can read leads
 - a creative that sponsors an existing post, and a read-only Ad Library lookup
 
-Following the UI should produce a setup a practitioner can copy into a real integration: correct resources, scopes, headers, identifier types, and the distinction between an accepted upload and an attributed conversion.
+`?dev=1` is where a practitioner can still read the resources, scopes, headers, and identifier types.
 
 ## 2. Stack
 

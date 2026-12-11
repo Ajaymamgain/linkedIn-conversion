@@ -1,15 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useSimulation } from '../../context/SimulationContext';
+import { useDeveloperView } from '../../context/DeveloperView';
 import type { ActiveTab } from '../../lib/types';
 
-const NAV_SECTIONS: { id: ActiveTab; label: string }[] = [
-  { id: 'access', label: 'API Access' },
-  { id: 'roi', label: 'ROI & Flow' },
-  { id: 'abm', label: 'Funnel & Spend' },
-  { id: 'capi', label: 'Deal Attribution' },
-  { id: 'organic', label: 'Content & Rivals' },
-  { id: 'trace', label: 'API Trace' },
+const MARKETER_NAV: { id: ActiveTab; label: string }[] = [
+  { id: 'plan', label: 'Plan' },
+  { id: 'accounts', label: 'Accounts' },
+  { id: 'audiences', label: 'Audiences' },
+  { id: 'content', label: 'Content' },
+  { id: 'leads', label: 'Leads' },
+  { id: 'attribution', label: 'Credit' },
+  { id: 'results', label: 'Results' },
+];
+
+const DEVELOPER_NAV: { id: ActiveTab; label: string }[] = [
+  { id: 'access', label: 'API access' },
+  { id: 'trace', label: 'Trace' },
 ];
 
 export function scrollToSection(id: ActiveTab) {
@@ -20,13 +27,17 @@ export function scrollToSection(id: ActiveTab) {
 }
 
 export function Header() {
-  const { exportScenarioJson } = useSimulation();
-  const [activeSection, setActiveSection] = useState<ActiveTab>('access');
+  const { exportPlan, exportScenarioJson } = useSimulation();
+  const developerView = useDeveloperView();
+  const sections = useMemo(
+    () => (developerView ? [...MARKETER_NAV, ...DEVELOPER_NAV] : MARKETER_NAV),
+    [developerView]
+  );
+  const [activeSection, setActiveSection] = useState<ActiveTab>('plan');
 
   useEffect(() => {
-    const sectionIds = NAV_SECTIONS.map((s) => s.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
+    const elements = sections
+      .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null);
 
     if (elements.length === 0) return;
@@ -48,7 +59,7 @@ export function Header() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [sections]);
 
   const handleJump = (id: ActiveTab) => {
     setActiveSection(id);
@@ -58,21 +69,19 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Zone 1: Single-element brand wordmark */}
         <button
           type="button"
-          onClick={() => handleJump('roi')}
+          onClick={() => handleJump('plan')}
           className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 hover:text-[#0A66C2] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded"
         >
-          LinkedIn ABM Simulator
+          LinkedIn ABM
         </button>
 
-        {/* Zone 2: 4 clean single-line executive section links */}
         <nav
-          aria-label="Simulator sections"
-          className="hidden md:flex items-center gap-4 h-full min-w-0 overflow-x-auto"
+          aria-label="Plan sections"
+          className="hidden lg:flex items-center gap-3 h-full min-w-0 overflow-x-auto"
         >
-          {NAV_SECTIONS.map((item) => {
+          {sections.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <button
@@ -81,9 +90,7 @@ export function Header() {
                 onClick={() => handleJump(item.id)}
                 aria-current={isActive ? 'location' : undefined}
                 className={`relative h-full flex items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] ${
-                  isActive
-                    ? 'text-[#0A66C2]'
-                    : 'text-slate-600 hover:text-slate-900'
+                  isActive ? 'text-[#0A66C2]' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <span>{item.label}</span>
@@ -98,25 +105,32 @@ export function Header() {
           })}
         </nav>
 
-        {/* Zone 3: Single primary action button */}
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          {developerView && (
+            <button
+              type="button"
+              onClick={exportScenarioJson}
+              className="hidden sm:inline-flex items-center px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-slate-300"
+            >
+              Technical JSON
+            </button>
+          )}
           <button
             type="button"
-            onClick={exportScenarioJson}
+            onClick={exportPlan}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#0A66C2] hover:bg-[#004182] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-offset-2"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Download Summary</span>
+            <span>Export plan</span>
           </button>
         </div>
       </div>
 
-      {/* Compact mobile section jump bar */}
       <nav
-        aria-label="Mobile section navigation"
-        className="md:hidden flex items-center gap-1 overflow-x-auto px-4 pr-6 border-t border-slate-100 bg-white"
+        aria-label="Plan sections"
+        className="lg:hidden flex items-center gap-1 overflow-x-auto px-4 pr-6 border-t border-slate-100 bg-white"
       >
-        {NAV_SECTIONS.map((item) => {
+        {sections.map((item) => {
           const isActive = activeSection === item.id;
           return (
             <button

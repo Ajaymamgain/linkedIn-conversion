@@ -5,6 +5,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useSimulation } from '../../context/SimulationContext';
+import { useDeveloperView } from '../../context/DeveloperView';
+import { explainAttribution } from '../../lib/strategyBrief';
 import { CAPI_PRESETS } from '../../lib/mockData';
 import {
   CONVERSION_TYPE_META,
@@ -29,45 +31,47 @@ const VERDICT_META: Record<
   }
 > = {
   ATTRIBUTED: {
-    headline: 'Accepted and inside the post-click window',
-    shortTag: 'HTTP 201 · Attributed',
+    headline: 'LinkedIn can credit this deal',
+    shortTag: 'Credited',
     containerClass: 'bg-emerald-50/70 border-emerald-200',
     titleClass: 'text-emerald-900',
     icon: CheckCircle2,
   },
   ACCEPTED_DEDUPLICATED: {
-    headline: 'Accepted — Insight Tag already counted this eventId',
-    shortTag: 'HTTP 201 · Deduped in reporting',
+    headline: 'Counted once',
+    shortTag: 'Counted once',
     containerClass: 'bg-sky-50/70 border-sky-200',
     titleClass: 'text-sky-950',
     icon: GitMerge,
   },
   ACCEPTED_LOW_MATCH: {
-    headline: 'Accepted — simulator estimates a low match rate',
-    shortTag: 'HTTP 201 · Low match estimate',
+    headline: 'Saved, and few of these buyers are likely to match',
+    shortTag: 'Low match estimate',
     containerClass: 'bg-amber-50/80 border-amber-200',
     titleClass: 'text-amber-950',
     icon: AlertTriangle,
   },
   REJECTED_90D_UPLOAD_LIMIT: {
-    headline: 'Rejected — conversionHappenedAt is older than 90 days',
-    shortTag: 'HTTP 400 · Ingestion',
+    headline: 'This deal will not be credited',
+    shortTag: 'Upload too late',
     containerClass: 'bg-red-50/80 border-red-200',
     titleClass: 'text-red-950',
     icon: XCircle,
   },
   ACCEPTED_OUTSIDE_WINDOW: {
-    headline: 'Accepted — outside the post-click window on this conversion rule',
-    shortTag: 'HTTP 201 · Not attributed',
+    headline: 'Saved, but outside the credit window',
+    shortTag: 'Outside the credit window',
     containerClass: 'bg-amber-50/80 border-amber-200',
     titleClass: 'text-amber-950',
     icon: AlertTriangle,
   },
 };
 
-export function Tab2CapiAttribution() {
+export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean } = {}) {
   const { state, dispatch, capiResult } = useSimulation();
+  const developerView = useDeveloperView();
   const { capiInput, activePresetId } = state;
+  const plainVerdict = explainAttribution(capiInput, capiResult);
 
   const verdictStyle = VERDICT_META[capiResult.status];
   const VerdictIcon = verdictStyle.icon;
@@ -83,7 +87,7 @@ export function Tab2CapiAttribution() {
         : capiInput.hasLiFatId && capiResult.cookieExpired
           ? 'Expired on Day 30 (not saved in CRM)'
           : 'Not connected',
-      impact: 'Sim. est. ~96%',
+      impact: 'Planning estimate ~96%',
     },
     {
       label: 'LinkedIn Lead Gen Form',
@@ -91,7 +95,7 @@ export function Tab2CapiAttribution() {
       statusText: capiInput.hasLeadUrn
         ? 'Connected directly from LinkedIn form'
         : 'Not connected',
-      impact: 'Sim. est. ~98%',
+      impact: 'Planning estimate ~98%',
     },
     {
       label: 'Personal Email Address',
@@ -99,7 +103,7 @@ export function Tab2CapiAttribution() {
       statusText: capiInput.hasPersonalEmail
         ? 'Included (privacy-encrypted)'
         : 'Not included',
-      impact: 'Sim. est. ~82%',
+      impact: 'Planning estimate ~82%',
     },
     {
       label: 'Work Email Address',
@@ -107,23 +111,23 @@ export function Tab2CapiAttribution() {
       statusText: capiInput.hasWorkEmail
         ? 'Included (limited LinkedIn overlap)'
         : 'Not included',
-      impact: 'Sim. est. ~25%',
+      impact: 'Planning estimate ~25%',
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {!embedded && (
       <div className="pb-5 border-b border-slate-200 max-w-3xl">
         <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">
-          02. Deal Attribution &amp; Tracking Windows
+          Credit for closed deals
         </h2>
         <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-          Enterprise deals often take months to close while browser cookies disappear after 30
-          days. Test how your sales cycle, CRM sync speed, and buyer contact details decide
-          whether LinkedIn credits your marketing campaigns.
+          Enterprise deals often take months to close while the LinkedIn click cookie lasts 30
+          days. The credit window is a setting you choose. LinkedIn starts it at 30 days.
         </p>
       </div>
+      )}
 
       {/* One-Click B2B Preset Scenarios */}
       <section aria-label="B2B preset scenarios" className="space-y-2.5">
@@ -254,7 +258,7 @@ export function Tab2CapiAttribution() {
                 htmlFor="conversion-type"
                 className="block text-xs font-medium text-slate-700"
               >
-                Conversion Goal
+                Milestone you want credit for
               </label>
               <select
                 id="conversion-type"
@@ -267,14 +271,14 @@ export function Tab2CapiAttribution() {
                 }
                 className="w-full px-3 py-2 text-xs font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-[#0A66C2] focus:bg-white"
               >
-                <optgroup label="180 or 365 days allowed on the rule">
+                <optgroup label="Credit window can be 180 or 365 days">
                   {EXTENDED_WINDOW_CONVERSION_TYPES.map((t) => (
                     <option key={t} value={t}>
                       {CONVERSION_TYPE_META[t].label}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Maximum post-click window is 90 days">
+                <optgroup label="Credit window stops at 90 days">
                   {STANDARD_WINDOW_CONVERSION_TYPES.map((t) => (
                     <option key={t} value={t}>
                       {CONVERSION_TYPE_META[t].label}
@@ -310,7 +314,7 @@ export function Tab2CapiAttribution() {
 
           <div className="space-y-1.5">
             <label htmlFor="post-click-window" className="block text-xs font-medium text-slate-700">
-              Post-click window on the conversion rule
+              How long after the click can this milestone still get credit?
             </label>
             <select
               id="post-click-window"
@@ -330,10 +334,10 @@ export function Tab2CapiAttribution() {
               ))}
             </select>
             <p className="text-[11px] text-slate-500 leading-snug">
-              {CONVERSION_TYPE_META[capiInput.conversionType].description} The window is
-              postClickAttributionWindowSize on POST /rest/conversions. It is not checked when
-              you POST /rest/conversionEvents. Only a timestamp older than 90 days is rejected
-              at ingestion.
+              This is a LinkedIn rule you set for the milestone. LinkedIn starts the credit
+              window at 30 days. 180 and 365 days are available only for some milestones,
+              including a qualified lead and a purchase. An upload older than 90 days is
+              rejected no matter which window you pick.
             </p>
           </div>
 
@@ -365,7 +369,7 @@ export function Tab2CapiAttribution() {
                 <span className="text-xs text-slate-700 leading-snug">
                   <strong className="text-slate-900">LinkedIn Click ID</strong>
                   <span className="block text-[11px] text-slate-500">
-                    Cookie lasts 30 days. ~96% is a simulator estimate, not a LinkedIn rate.
+                    Cookie lasts 30 days. About 96% is a planning estimate, not a LinkedIn rate.
                   </span>
                 </span>
               </label>
@@ -389,7 +393,7 @@ export function Tab2CapiAttribution() {
                       Saved in your CRM
                     </strong>
                     <span className="block text-[11px] text-slate-500">
-                      LinkedIn keeps the li_fat_id mapping for 365 days. The conversion rule window is separate and defaults to 30 days.
+                      LinkedIn’s click cookie lasts 30 days. If you save the click ID in the CRM, LinkedIn can still match it for a year. That saved ID is separate from the credit window, which starts at 30 days.
                       {capiResult.cookieExpired && !capiInput.crmCachedLiFatId && (
                         <span className="block text-red-700 font-medium mt-0.5">
                           Cookie expired on Day 30 — click ID was lost.
@@ -538,25 +542,29 @@ export function Tab2CapiAttribution() {
                 <div className={`text-sm sm:text-base font-bold ${verdictStyle.titleClass}`}>
                   {verdictStyle.headline}
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-600 tabular-nums">
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
                   <span>{verdictStyle.shortTag}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Simulator match est. ~{capiResult.estimatedMatchProbability}%</span>
+                  <span>Planning estimate ~{capiResult.estimatedMatchProbability}% match</span>
                   <span aria-hidden="true">·</span>
-                  <span>${capiInput.conversionValue.toLocaleString()} Deal</span>
+                  <span>${capiInput.conversionValue.toLocaleString()} deal</span>
                 </div>
               </div>
             </div>
 
-            <ul className="space-y-1.5 pl-7 text-xs sm:text-sm text-slate-700 list-disc">
-              {capiResult.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
+            {developerView ? (
+              <ul className="space-y-1.5 pl-7 text-xs sm:text-sm text-slate-700 list-disc">
+                {capiResult.reasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{plainVerdict.detail}</p>
+            )}
 
             <div className="pt-3 border-t border-black/5 text-xs text-slate-800">
-              <span className="font-semibold">Recommended Action:</span>{' '}
-              {capiResult.remediationAdvice}
+              <span className="font-semibold">What to do:</span>{' '}
+              {developerView ? capiResult.remediationAdvice : plainVerdict.fix}
             </div>
           </div>
 
@@ -567,6 +575,7 @@ export function Tab2CapiAttribution() {
             factors={capiResult.healthFactors}
           />
 
+          {developerView && (
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -647,6 +656,7 @@ export function Tab2CapiAttribution() {
               )}
             </pre>
           </div>
+          )}
 
           {/* Connected buyer signals */}
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
