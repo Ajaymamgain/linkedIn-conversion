@@ -3,6 +3,7 @@ import { Pause, Play, SkipForward } from 'lucide-react';
 import { useSimulation } from '../../context/SimulationContext';
 import { AudienceFloorBadge } from '../shared/AudienceFloorBadge';
 import { formatUsd, operatingScenario } from '../../lib/strategyBrief';
+import { allowedPostClickWindows } from '../../lib/engine/constants';
 import {
   BRANCH_LANES,
   FLOW_WEEKS,
@@ -122,9 +123,9 @@ export function PlayableFunnel() {
             Where each account goes, week by week
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Dots are the accounts you can act on. Press play to watch them move. Lists under 300
-            people peel off to paused. That 300 is a LinkedIn rule. Deal values are a planning
-            estimate for these named accounts.
+            Plan for {state.prospect.company}. Dots are the accounts you can act on. Press play to
+            watch them move. Lists under 300 people peel off to paused. That 300 is a LinkedIn
+            rule. Deal values are a planning estimate for these named accounts.
           </p>
         </div>
         <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start overflow-x-auto max-w-full">
@@ -289,8 +290,8 @@ export function PlayableFunnel() {
           <Slider
             label="Monthly budget"
             valueLabel={formatUsd(state.abmConfig.monthlyBudget)}
-            min={10000}
-            max={120000}
+            min={5000}
+            max={200000}
             step={5000}
             value={state.abmConfig.monthlyBudget}
             onChange={(value) => {
@@ -341,9 +342,30 @@ export function PlayableFunnel() {
                 Weekly file
               </button>
             </div>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Credit window {state.capiInput.postClickAttributionWindowDays} days. LinkedIn starts it at 30.
-            </p>
+            <div className="mt-2">
+              <div className="text-[11px] text-slate-500">Credit window. LinkedIn starts it at 30 days.</div>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {allowedPostClickWindows(state.capiInput.conversionType).map((days) => (
+                  <button
+                    key={days}
+                    type="button"
+                    onClick={() =>
+                      dispatch({
+                        type: 'UPDATE_CAPI_INPUT',
+                        patch: { postClickAttributionWindowDays: days },
+                      })
+                    }
+                    className={`px-2 py-1 text-[11px] font-medium rounded-md border ${
+                      state.capiInput.postClickAttributionWindowDays === days
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {days}d
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 

@@ -92,6 +92,32 @@ input[type="range"].sim-slider:focus-visible::-webkit-slider-thumb {
   animation: tokenPop 280ms ease;
 }
 
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+
+  .print-sheet {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px;
+    background: white;
+    color: black;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-flow-dash,
   .animate-flow-dash-slow,
