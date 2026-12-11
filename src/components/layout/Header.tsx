@@ -5,11 +5,10 @@ import { useDeveloperView } from '../../context/DeveloperView';
 import type { ActiveTab } from '../../lib/types';
 
 const MARKETER_NAV: { id: ActiveTab; label: string }[] = [
-  { id: 'plan', label: 'Plan' },
-  { id: 'accounts', label: 'Accounts' },
+  { id: 'plan', label: 'Brief' },
+  { id: 'accounts', label: 'Live floor' },
   { id: 'audiences', label: 'Audiences' },
   { id: 'content', label: 'Content' },
-  { id: 'leads', label: 'Leads' },
   { id: 'attribution', label: 'Credit' },
   { id: 'results', label: 'Results' },
 ];
@@ -72,7 +71,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => handleJump('plan')}
-          className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 hover:text-[#0A66C2] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] rounded"
+          className="font-display text-base sm:text-lg font-semibold tracking-tight text-slate-900 hover:text-slate-700 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded"
         >
           LinkedIn ABM
         </button>
@@ -89,15 +88,15 @@ export function Header() {
                 type="button"
                 onClick={() => handleJump(item.id)}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative h-full flex items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] ${
-                  isActive ? 'text-[#0A66C2]' : 'text-slate-600 hover:text-slate-900'
+                className={`relative h-full flex items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+                  isActive ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <span>{item.label}</span>
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0A66C2]"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-slate-900"
                   />
                 )}
               </button>
@@ -118,7 +117,7 @@ export function Header() {
           <button
             type="button"
             onClick={exportPlan}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#0A66C2] hover:bg-[#004182] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Export plan</span>
@@ -138,14 +137,14 @@ export function Header() {
               type="button"
               onClick={() => handleJump(item.id)}
               className={`relative py-2.5 px-3 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                isActive ? 'text-[#0A66C2]' : 'text-slate-600'
+                isActive ? 'text-slate-900' : 'text-slate-500'
               }`}
             >
               <span>{item.label}</span>
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-0 left-2 right-2 h-[2px] bg-[#0A66C2]"
+                  className="absolute bottom-0 left-2 right-2 h-[2px] bg-slate-900"
                 />
               )}
             </button>

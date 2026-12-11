@@ -7,6 +7,7 @@ import {
   buildStrategyRecommendations,
   explainAttribution,
   formatStrategySummary,
+  operatingScenario,
   summarizeOutcomes,
 } from './strategyBrief';
 import type { StageMetrics } from './types';
@@ -21,6 +22,15 @@ const blockedExclusion: StageMetrics = {
   deliveryStatus: 'DELIVERY_BLOCKED',
   deficitToFloor: 120,
 };
+
+describe('operating scenario', () => {
+  it('treats a late CRM upload as its own case, ahead of weekly lists', () => {
+    expect(operatingScenario({ mode: 'MANUAL_AGENCY', uploadLagDays: 95 })).toBe('late');
+    expect(operatingScenario({ mode: 'API_NATIVE', uploadLagDays: 95 })).toBe('late');
+    expect(operatingScenario({ mode: 'MANUAL_AGENCY', uploadLagDays: 7 })).toBe('weekly');
+    expect(operatingScenario({ mode: 'API_NATIVE', uploadLagDays: 1 })).toBe('live');
+  });
+});
 
 describe('marketer recommendations', () => {
   it('tells the planner how many contacts an exclusion list still needs', () => {
