@@ -4,6 +4,7 @@ import { useSimulation } from '../../context/SimulationContext';
 import { AudienceFloorBadge } from '../shared/AudienceFloorBadge';
 import { formatUsd, operatingScenario } from '../../lib/strategyBrief';
 import { allowedPostClickWindows } from '../../lib/engine/constants';
+import { LearnWhy } from '../shared/Term';
 import {
   BRANCH_LANES,
   FLOW_WEEKS,
@@ -299,6 +300,9 @@ export function PlayableFunnel() {
               dispatch({ type: 'UPDATE_ROI_INPUT', patch: { monthlyAdSpend: value } });
             }}
           />
+          <LearnWhy>
+            Budget is the start of the spend chain above. Impressions are that budget, after the ICP and paused-list leaks, divided by the CPM you set.
+          </LearnWhy>
           <Slider
             label="Visits before aware becomes engaged"
             valueLabel={`${state.abmConfig.engagementThreshold}`}
@@ -320,6 +324,9 @@ export function PlayableFunnel() {
               dispatch({ type: 'UPDATE_ROI_INPUT', patch: { crmSyncLagDays: value } });
             }}
           />
+          <LearnWhy>
+            LinkedIn rejects a conversion older than 90 days. That cutoff is a rule. Past it, closed-won revenue in the chain drops to zero no matter how long the credit window is.
+          </LearnWhy>
           <div>
             <div className="text-xs font-medium text-slate-700">How lists update</div>
             <div className="mt-2 inline-flex p-1 bg-slate-100 rounded-lg">
@@ -366,6 +373,9 @@ export function PlayableFunnel() {
                 ))}
               </div>
             </div>
+            <LearnWhy>
+              The credit window is a LinkedIn rule on the conversion. A new rule starts at 30 days. A qualified lead or a purchase can be longer. If the sales cycle is longer than the window, the upload can succeed and the deal stays uncredited. The funnel’s “Not credited” lane is that outcome for the named accounts.
+            </LearnWhy>
           </div>
         </div>
 

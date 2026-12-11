@@ -62,6 +62,7 @@ import {
   type PlayShare,
   type ProspectProfile,
 } from '../lib/playground';
+import { DEFAULT_SPEND_KNOBS, sanitizeSpendKnobs, type SpendKnobs } from '../lib/spendChain';
 
 interface SimulationState {
   activeTab: ActiveTab;
@@ -81,6 +82,7 @@ interface SimulationState {
   dmpSegmentCount: number;
   prospect: ProspectProfile;
   challengeId: ChallengeId | null;
+  spendKnobs: SpendKnobs;
 }
 
 type SimulationAction =
@@ -109,7 +111,8 @@ type SimulationAction =
   | { type: 'START_CHALLENGE'; challengeId: ChallengeId }
   | { type: 'SET_CHALLENGE'; challengeId: ChallengeId | null }
   | { type: 'APPLY_SHARE'; share: PlayShare }
-  | { type: 'APPLY_AGENT_MOVE'; moveId: AgentMoveId };
+  | { type: 'APPLY_AGENT_MOVE'; moveId: AgentMoveId }
+  | { type: 'UPDATE_SPEND_KNOBS'; patch: Partial<SpendKnobs> };
 
 function createInitialState(): SimulationState {
   const defaultIndustry = INDUSTRY_BENCHMARK_PRESETS[0];
@@ -143,6 +146,7 @@ function createInitialState(): SimulationState {
     dmpSegmentCount: OPENING_DMP_SEGMENT_COUNT,
     prospect,
     challengeId: null,
+    spendKnobs: { ...DEFAULT_SPEND_KNOBS },
   };
 }
 
@@ -799,6 +803,9 @@ function simulationReducer(
     case 'SET_CHALLENGE':
       return { ...state, challengeId: action.challengeId };
 
+    case 'UPDATE_SPEND_KNOBS':
+      return { ...state, spendKnobs: sanitizeSpendKnobs({ ...state.spendKnobs, ...action.patch }) };
+
     case 'APPLY_SHARE': {
       const profile = profileFromShare(action.share);
       const next = personalize({
@@ -832,6 +839,7 @@ function simulationReducer(
             action.share.window
           ),
         },
+        spendKnobs: sanitizeSpendKnobs(action.share),
       };
     }
 
