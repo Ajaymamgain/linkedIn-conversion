@@ -17,29 +17,31 @@ function SimulatorShell() {
       <Header />
 
       <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        <section id="plan" className="scroll-mt-24 py-8 sm:py-10">
-          <TabRoiAndFlow />
+        <section id="funnel" className="scroll-mt-20 py-7 sm:py-9">
+          <TabRoiAndFlow part="funnel" />
         </section>
 
         <section
-          id="accounts"
-          className="scroll-mt-24 py-10 sm:py-12 border-t border-slate-200 space-y-6"
-        >
-          <PlayableFunnel />
-          <Tab1AbmStateMachine part="all" />
-        </section>
-
-        <section
-          id="attribution"
-          className="scroll-mt-24 py-10 sm:py-12 border-t border-slate-200"
+          id="timeline"
+          className="scroll-mt-20 py-10 sm:py-12 border-t border-slate-200"
         >
           <Tab2CapiAttribution />
         </section>
 
         <section
-          id="content"
-          className="scroll-mt-24 py-10 sm:py-12 border-t border-slate-200"
+          id="flow"
+          className="scroll-mt-20 py-10 sm:py-12 border-t border-slate-200 space-y-6"
         >
+          <TabRoiAndFlow part="flow" />
+          <PlayableFunnel />
+          <Tab1AbmStateMachine part="all" />
+        </section>
+
+        <section
+          id="budget"
+          className="scroll-mt-20 py-10 sm:py-12 border-t border-slate-200 space-y-10"
+        >
+          <TabRoiAndFlow part="budget" />
           <Tab3OrganicAndCompetitor part="all" />
         </section>
 
@@ -47,13 +49,13 @@ function SimulatorShell() {
           <>
             <section
               id="access"
-              className="scroll-mt-24 py-10 sm:py-12 border-t border-slate-200"
+              className="scroll-mt-20 py-10 sm:py-12 border-t border-slate-200"
             >
               <ApiAccessPanel />
             </section>
             <section
               id="trace"
-              className="scroll-mt-24 py-10 sm:py-12 border-t border-slate-200"
+              className="scroll-mt-20 py-10 sm:py-12 border-t border-slate-200"
             >
               <Tab4ExecutionTrace />
             </section>

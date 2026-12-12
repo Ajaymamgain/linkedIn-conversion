@@ -5,10 +5,10 @@ import { useDeveloperView } from '../../context/DeveloperView';
 import type { ActiveTab } from '../../lib/types';
 
 const MARKETER_NAV: { id: ActiveTab; label: string }[] = [
-  { id: 'plan', label: 'ROI & Budget' },
-  { id: 'accounts', label: 'Account Funnel' },
-  { id: 'attribution', label: 'Deal Credit' },
-  { id: 'content', label: 'Content & Rivals' },
+  { id: 'funnel', label: 'Demand Funnel' },
+  { id: 'timeline', label: 'Credit Timeline' },
+  { id: 'flow', label: 'Closed-Loop Flow' },
+  { id: 'budget', label: 'Budget & Content' },
 ];
 
 const DEVELOPER_NAV: { id: ActiveTab; label: string }[] = [
@@ -30,7 +30,7 @@ export function Header() {
     () => (developerView ? [...MARKETER_NAV, ...DEVELOPER_NAV] : MARKETER_NAV),
     [developerView]
   );
-  const [activeSection, setActiveSection] = useState<ActiveTab>('plan');
+  const [activeSection, setActiveSection] = useState<ActiveTab>('funnel');
 
   useEffect(() => {
     const elements = sections
@@ -65,10 +65,10 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[60px] flex items-center justify-between gap-8">
         <button
           type="button"
-          onClick={() => handleJump('plan')}
+          onClick={() => handleJump('funnel')}
           className="font-display text-base sm:text-lg font-semibold tracking-tight text-slate-900 hover:text-slate-700 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded"
         >
           LinkedIn ABM

@@ -7,6 +7,10 @@ export type CrmStage = 'DISCOVERY' | 'EVALUATION' | 'PROPOSAL' | 'CLOSED_WON' | 
 export type ArchitectureMode = 'API_NATIVE' | 'MANUAL_AGENCY';
 
 export type ActiveTab =
+  | 'funnel'
+  | 'timeline'
+  | 'flow'
+  | 'budget'
   | 'plan'
   | 'accounts'
   | 'audiences'
