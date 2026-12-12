@@ -18,7 +18,7 @@ export function AudienceFloorBadge({
     return (
       <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
         <ShieldOff className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
-        <span>Large enough to exclude these accounts</span>
+        <span>Exclusion active</span>
       </div>
     );
   }
@@ -29,8 +29,8 @@ export function AudienceFloorBadge({
         <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
         <span className="tabular-nums">
           {exclusion
-            ? `Too small to exclude · add ${deficit.toLocaleString()} people`
-            : `Too small to run · add ${deficit.toLocaleString()} people`}
+            ? `Too small to exclude · +${deficit.toLocaleString()} needed`
+            : `Paused · +${deficit.toLocaleString()} needed`}
         </span>
       </div>
     );
@@ -39,9 +39,7 @@ export function AudienceFloorBadge({
   return (
     <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-      <span className="tabular-nums">
-        Ready to run ({matchedMembers.toLocaleString()} people)
-      </span>
+      <span className="tabular-nums">Active ({matchedMembers.toLocaleString()} people)</span>
     </div>
   );
 }

@@ -52,14 +52,14 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
         <div>
           <h3 className="text-base font-semibold text-slate-900">
-            When this deal can still get credit
+            Deal Credit Timeline
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Credit window:{' '}
+            Window:{' '}
             <span className="font-mono font-semibold text-slate-800 tabular-nums">
-              {result.applicableLookbackDays} days
+              {result.applicableLookbackDays}d
             </span>{' '}
-            · CRM upload delay:{' '}
+            · Upload delay:{' '}
             <span
               className={`font-mono font-semibold tabular-nums ${
                 uploadRejected ? 'text-red-700' : 'text-slate-800'
@@ -67,7 +67,7 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
             >
               +{input.uploadLagDays}d
             </span>{' '}
-            (must sync within 90 days of closing)
+            (90d max)
           </p>
         </div>
 
@@ -75,11 +75,11 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
         <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#0A66C2]/15 border border-[#0A66C2]/40" />
-            <span>Eligible Tracking Window</span>
+            <span>Credit window</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/20 border border-emerald-500/50" />
-            <span>30-Day Browser Cookie</span>
+            <span>30d cookie</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -87,7 +87,7 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
                 uploadRejected ? 'bg-red-600' : 'bg-[#0A66C2]'
               }`}
             />
-            <span>Deal Close &amp; Sync Delay</span>
+            <span>Close &amp; sync</span>
           </span>
         </div>
       </div>

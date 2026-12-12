@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Building2,
-  CheckCircle2,
   RotateCcw,
   TrendingUp,
 } from 'lucide-react';
@@ -43,12 +42,10 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-200">
         <div className="max-w-2xl">
           <h1 className="text-2xl sm:text-[30px] font-bold tracking-tight text-slate-900">
-            LinkedIn ABM &amp; Revenue Attribution Simulator
+            LinkedIn ABM ROI Simulator
           </h1>
-          <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-            Model how much ad budget your team saves—and how much closed revenue becomes
-            visible to LinkedIn—when you replace manual weekly spreadsheets with an automated
-            CRM connection.
+          <p className="mt-1 text-sm text-slate-600">
+            See how live CRM sync stops wasted ad spend and proves closed revenue.
           </p>
         </div>
 
@@ -58,21 +55,20 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Reset Model</span>
+          <span>Reset</span>
         </button>
       </div>
       )}
 
       {!embedded && (
-      <section aria-label="Industry benchmark presets" className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <section aria-label="Industry benchmark presets" className="space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800">
             <Building2 className="w-3.5 h-3.5 text-[#0A66C2]" aria-hidden="true" />
-            <span>Load Industry Benchmark</span>
+            <span>Industry Benchmark</span>
           </div>
           <span className="text-xs text-slate-500">
-            Instantly loads tailored ad spend, deal size, sales cycle, buying committee, and
-            attribution rules across all sections.
+            Select a segment to load typical spend, ACV, and sales cycle.
           </span>
         </div>
 
@@ -90,7 +86,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
                   })
                 }
                 aria-pressed={isSelected}
-                className={`text-left p-3.5 rounded-xl border transition-colors ${
+                className={`text-left p-3 rounded-xl border transition-colors ${
                   isSelected
                     ? 'bg-[#0A66C2]/5 border-[#0A66C2] text-slate-900'
                     : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
@@ -103,12 +99,9 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
                 >
                   {industry.name}
                 </div>
-                <div className="mt-1 font-mono text-[11px] font-medium text-slate-700 tabular-nums truncate">
+                <div className="mt-1 font-mono text-[11px] font-medium text-slate-600 tabular-nums truncate">
                   {industry.benchmarkLine}
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500 leading-snug line-clamp-2">
-                  {industry.tagline}
-                </p>
               </button>
             );
           })}
@@ -117,7 +110,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
       )}
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-500 font-medium">Or test a workflow scenario:</span>
+          <span className="text-slate-500 font-medium">Scenario:</span>
           {ROI_PRESET_SCENARIOS.map((preset) => {
             const isActive = activeRoiPresetId === preset.id;
             return (
@@ -145,46 +138,36 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
         className="bg-white border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
       >
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
-            Total Annual Economic Impact
-          </div>
+          <div className="text-xs font-medium text-slate-500">Annual Impact</div>
           <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-bold text-[#0A66C2] tabular-nums">
             {formatUsd(roiSavings.totalAnnualEconomicImpact)}
           </div>
-          <div className="mt-1 text-xs text-slate-500">
-            Spend saved + incremental closed-won
-          </div>
+          <div className="mt-1 text-xs text-slate-500">Saved spend + added revenue</div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
-            Annual Ad Spend Saved
-          </div>
+          <div className="text-xs font-medium text-slate-500">Ad Spend Saved / yr</div>
           <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums">
             {formatUsd(roiSavings.annualAdSpendSaved)}
           </div>
           <div className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
-            {formatUsd(roiSavings.monthlyTotalAdWasteSaved)}/mo stopped waste
+            {formatUsd(roiSavings.monthlyTotalAdWasteSaved)}/mo recovered
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
-            Revenue Newly Credited to LinkedIn
-          </div>
+          <div className="text-xs font-medium text-slate-500">Newly Credited Revenue</div>
           <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
             {formatUsd(roiSavings.annualRecoveredAttribution)}
           </div>
           <div className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
-            Buyer match: {roiSavings.manualMatchRatePct}% &rarr;{' '}
+            Match: {roiSavings.manualMatchRatePct}% &rarr;{' '}
             <strong className="text-emerald-700">{roiSavings.apiMatchRatePct}%</strong>
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">
-            Reported Return on Ad Spend
-          </div>
+          <div className="text-xs font-medium text-slate-500">Reported ROAS</div>
           <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
             {roiSavings.apiEffectiveRoas.toFixed(2)}x
             <span className="ml-2 text-sm font-normal text-slate-400">
@@ -194,7 +177,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
             <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="font-mono tabular-nums">
-              +{roiSavings.projectedSqlLiftPct}% projected qualified leads
+              +{roiSavings.projectedSqlLiftPct}% SQL lift
             </span>
           </div>
         </div>
@@ -211,14 +194,14 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5"
         >
           <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-100">
-            Revenue &amp; Funnel Assumptions
+            Campaign Inputs
           </h2>
 
           {/* Monthly Ad Spend */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="roi-spend" className="font-medium text-slate-700">
-                Monthly LinkedIn Ad Spend
+                Monthly Ad Spend
               </label>
               <span className="font-mono font-semibold text-[#0A66C2] tabular-nums">
                 {formatUsd(roiInput.monthlyAdSpend)}/mo
@@ -250,7 +233,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="roi-acv" className="font-medium text-slate-700">
-                Average Deal Size (ACV)
+                Average Deal (ACV)
               </label>
               <span className="font-mono font-semibold text-slate-900 tabular-nums">
                 {formatUsd(roiInput.avgDealAcv)}
@@ -282,7 +265,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="roi-cycle" className="font-medium text-slate-700">
-                Average B2B Sales Cycle
+                Sales Cycle
               </label>
               <span className="font-mono font-semibold text-slate-900 tabular-nums">
                 {roiInput.salesCycleDays} days
@@ -305,8 +288,8 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
             />
             <div className="flex justify-between font-mono text-[11px] text-slate-400 tabular-nums">
               <span>15d</span>
-              <span>30d Cookie Cliff</span>
-              <span>365d click-ID map</span>
+              <span>30d cookie</span>
+              <span>365d max</span>
             </div>
           </div>
 
@@ -314,7 +297,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="roi-lag" className="font-medium text-slate-700">
-                How Long Until CRM Updates Reach LinkedIn
+                CRM Sync Delay
               </label>
               <span
                 className={`font-mono font-semibold tabular-nums ${
@@ -340,16 +323,16 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
               className="w-full sim-slider"
             />
             <div className="flex justify-between font-mono text-[11px] text-slate-400 tabular-nums">
-              <span>Same Day</span>
-              <span>7d Weekly Sheet</span>
-              <span className="text-red-600 font-medium">90d Cutoff</span>
+              <span>Live (0d)</span>
+              <span>7d weekly</span>
+              <span className="text-red-600 font-medium">90d limit</span>
             </div>
           </div>
 
           {/* Funnel Rates Compact Grid */}
           <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100">
             <label className="space-y-1 text-xs">
-              <span className="block text-slate-600">Cost Per Lead ($)</span>
+              <span className="block text-slate-600">CPL ($)</span>
               <input
                 type="number"
                 min={30}
@@ -415,98 +398,69 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
 
           {/* Automation Levers */}
           <div className="space-y-2.5 pt-4 border-t border-slate-100">
-            <div className="text-xs font-semibold text-slate-800">
-              Automation Levers Enabled
+            <div className="text-xs font-semibold text-slate-800">CRM Automations</div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={roiInput.apiStreamingSuppression}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'UPDATE_ROI_INPUT',
+                      patch: { apiStreamingSuppression: e.target.checked },
+                    })
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                />
+                <span>Auto-exclude closed deals</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={roiInput.crmCachedClickId}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'UPDATE_ROI_INPUT',
+                      patch: { crmCachedClickId: e.target.checked },
+                    })
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                />
+                <span>Save click ID (1 yr)</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={roiInput.useLeadGenFormUrn}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'UPDATE_ROI_INPUT',
+                      patch: { useLeadGenFormUrn: e.target.checked },
+                    })
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                />
+                <span>LinkedIn Lead Forms</span>
+              </label>
+
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={roiInput.includePersonalEmailHash}
+                  onChange={(e) =>
+                    dispatch({
+                      type: 'UPDATE_ROI_INPUT',
+                      patch: { includePersonalEmailHash: e.target.checked },
+                    })
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                />
+                <span>Personal email match</span>
+              </label>
             </div>
-
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
-              <input
-                type="checkbox"
-                checked={roiInput.apiStreamingSuppression}
-                onChange={(e) =>
-                  dispatch({
-                    type: 'UPDATE_ROI_INPUT',
-                    patch: { apiStreamingSuppression: e.target.checked },
-                  })
-                }
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-              />
-              <span>
-                <strong className="text-slate-900">
-                  Automatically Stop Ads When Deals Close
-                </strong>
-                <span className="block text-[11px] text-slate-500">
-                  Removes won and disqualified accounts immediately instead of waiting for weekly
-                  uploads
-                </span>
-              </span>
-            </label>
-
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
-              <input
-                type="checkbox"
-                checked={roiInput.crmCachedClickId}
-                onChange={(e) =>
-                  dispatch({
-                    type: 'UPDATE_ROI_INPUT',
-                    patch: { crmCachedClickId: e.target.checked },
-                  })
-                }
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-              />
-              <span>
-                <strong className="text-slate-900">
-                  Save LinkedIn Click ID in CRM for 1 Year
-                </strong>
-                <span className="block text-[11px] text-slate-500">
-                  Keeps tracking multi-month enterprise deals long after 30-day browser cookies expire
-                </span>
-              </span>
-            </label>
-
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
-              <input
-                type="checkbox"
-                checked={roiInput.useLeadGenFormUrn}
-                onChange={(e) =>
-                  dispatch({
-                    type: 'UPDATE_ROI_INPUT',
-                    patch: { useLeadGenFormUrn: e.target.checked },
-                  })
-                }
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-              />
-              <span>
-                <strong className="text-slate-900">
-                  Connect Native LinkedIn Lead Gen Forms
-                </strong>
-                <span className="block text-[11px] text-slate-500">
-                  Matches ~98% of prospects back to LinkedIn even if cookies are blocked
-                </span>
-              </span>
-            </label>
-
-            <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700">
-              <input
-                type="checkbox"
-                checked={roiInput.includePersonalEmailHash}
-                onChange={(e) =>
-                  dispatch({
-                    type: 'UPDATE_ROI_INPUT',
-                    patch: { includePersonalEmailHash: e.target.checked },
-                  })
-                }
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-              />
-              <span>
-                <strong className="text-slate-900">
-                  Match Buyers Using Personal Emails
-                </strong>
-                <span className="block text-[11px] text-slate-500">
-                  Dramatically boosts LinkedIn profile match rates beyond corporate email alone
-                </span>
-              </span>
-            </label>
           </div>
         </section>
 
@@ -516,43 +470,33 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
           {roiSavings.manualAttributionBlockedReason && (
             <div
               role="alert"
-              className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex items-start gap-3"
+              className="bg-amber-50/80 border border-amber-200 rounded-xl px-4 py-3 flex items-center gap-3 text-xs text-amber-950"
             >
               <AlertTriangle
-                className="w-5 h-5 text-amber-600 shrink-0 mt-0.5"
+                className="w-4 h-4 text-amber-600 shrink-0"
                 aria-hidden="true"
               />
-              <div className="space-y-1">
-                <div className="text-xs sm:text-sm font-semibold text-amber-950">
-                  Where Manual Tracking Breaks Down
-                </div>
-                <p className="text-xs text-amber-900/90 leading-relaxed">
-                  {roiSavings.manualAttributionBlockedReason}. Automating CRM attribution raises
-                  the revenue LinkedIn can prove from{' '}
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatUsd(roiSavings.manualVisibleRevenueMonthly)}/mo
-                  </span>{' '}
-                  to{' '}
-                  <span className="font-mono font-semibold tabular-nums">
-                    {formatUsd(roiSavings.apiVisibleRevenueMonthly)}/mo
-                  </span>
-                  .
-                </p>
-              </div>
+              <span>
+                <strong>Tracking gap:</strong> {roiSavings.manualAttributionBlockedReason}. Live
+                sync lifts visible revenue from{' '}
+                <strong className="font-mono tabular-nums">
+                  {formatUsd(roiSavings.manualVisibleRevenueMonthly)}
+                </strong>{' '}
+                to{' '}
+                <strong className="font-mono tabular-nums">
+                  {formatUsd(roiSavings.apiVisibleRevenueMonthly)}/mo
+                </strong>
+                .
+              </span>
             </div>
           )}
 
           {/* 12-Month Cumulative Projection Chart */}
           <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  12-Month Cumulative Financial Impact
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  How ad budget savings and newly visible revenue compound over a full year.
-                </p>
-              </div>
+              <h2 className="text-base font-semibold text-slate-900">
+                12-Month Financial Impact
+              </h2>
 
               <div
                 role="group"
@@ -568,7 +512,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Budget Saved vs. Wasted
+                  Saved vs. Wasted
                 </button>
                 <button
                   type="button"
@@ -579,7 +523,7 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Newly Credited Revenue
+                  Credited Revenue
                 </button>
               </div>
             </div>
@@ -669,107 +613,17 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
 
           {/* Side-by-Side Executive Scorecard */}
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-4">
               <h2 className="text-base font-semibold text-slate-900">
-                Manual Agency vs. Automated CRM Sync
+                Manual Lists vs. Live CRM Sync
               </h2>
-              <span className="font-mono text-xs text-slate-500 tabular-nums">
-                Monthly &amp; Annualized
-              </span>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
-                    <th className="py-2.5 px-5">Business Impact</th>
-                    <th className="py-2.5 px-4 text-right">Manual Process</th>
-                    <th className="py-2.5 px-5 text-right">Automated Sync</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
-                  <tr>
-                    <td className="py-3 px-5 font-medium text-slate-800">
-                      Monthly Ad Budget Wasted on Closed Accounts
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-red-700 tabular-nums">
-                      {formatUsd(roiSavings.monthlySuppressionWasteManual)}/mo
-                    </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
-                      {formatUsd(roiSavings.monthlySuppressionWasteApi)}/mo
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td className="py-3 px-5 font-medium text-slate-800">
-                      Closed Deals LinkedIn Can Match (Day {roiInput.salesCycleDays})
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-700 tabular-nums">
-                      {roiSavings.manualMatchRatePct}%
-                    </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-[#0A66C2] tabular-nums">
-                      {roiSavings.apiMatchRatePct}%
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td className="py-3 px-5 font-medium text-slate-800">
-                      Monthly Closed Revenue Credited to LinkedIn
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-700 tabular-nums">
-                      {formatUsd(roiSavings.manualVisibleRevenueMonthly)}
-                    </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-slate-900 tabular-nums">
-                      {formatUsd(roiSavings.apiVisibleRevenueMonthly)}
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td className="py-3 px-5 font-medium text-slate-800">
-                      Extra Annual Pipeline from Better Ad Optimization
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-500 tabular-nums">
-                      $0
-                    </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
-                      +{formatUsd(roiSavings.additionalAnnualPipeline)}
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td className="py-3 px-5 font-medium text-slate-800">
-                      Extra Annual Closed-Won Revenue
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-500 tabular-nums">
-                      $0
-                    </td>
-                    <td className="py-3 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
-                      +{formatUsd(roiSavings.additionalAnnualClosedRevenue)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            {/* Deep-dive drill-down bar */}
-            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-1.5 text-xs text-slate-600">
-                <CheckCircle2
-                  className="w-3.5 h-3.5 text-[#0A66C2] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  Adjusting numbers above automatically updates the funnel and timeline below.
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4 text-xs font-semibold">
+              <div className="flex items-center gap-3 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => scrollToSection('accounts')}
                   className="inline-flex items-center gap-1 text-[#0A66C2] hover:text-[#004182] whitespace-nowrap"
                 >
-                  <span>Review accounts</span>
+                  <span>Funnel</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
                 <button
@@ -777,10 +631,83 @@ export function TabRoiAndFlow({ embedded = false }: { embedded?: boolean } = {})
                   onClick={() => scrollToSection('attribution')}
                   className="inline-flex items-center gap-1 text-[#0A66C2] hover:text-[#004182] whitespace-nowrap"
                 >
-                  <span>Review credit windows</span>
+                  <span>Credit rules</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+                    <th className="py-2.5 px-5">Metric</th>
+                    <th className="py-2.5 px-4 text-right">Weekly Lists</th>
+                    <th className="py-2.5 px-5 text-right">Live Sync</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-xs">
+                  <tr>
+                    <td className="py-2.5 px-5 font-medium text-slate-800">
+                      Spend wasted on closed deals
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono text-red-700 tabular-nums">
+                      {formatUsd(roiSavings.monthlySuppressionWasteManual)}/mo
+                    </td>
+                    <td className="py-2.5 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                      {formatUsd(roiSavings.monthlySuppressionWasteApi)}/mo
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="py-2.5 px-5 font-medium text-slate-800">
+                      Deals matched (Day {roiInput.salesCycleDays})
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono text-slate-700 tabular-nums">
+                      {roiSavings.manualMatchRatePct}%
+                    </td>
+                    <td className="py-2.5 px-5 text-right font-mono font-semibold text-[#0A66C2] tabular-nums">
+                      {roiSavings.apiMatchRatePct}%
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="py-2.5 px-5 font-medium text-slate-800">
+                      Credited revenue / mo
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono text-slate-700 tabular-nums">
+                      {formatUsd(roiSavings.manualVisibleRevenueMonthly)}
+                    </td>
+                    <td className="py-2.5 px-5 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                      {formatUsd(roiSavings.apiVisibleRevenueMonthly)}
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="py-2.5 px-5 font-medium text-slate-800">
+                      Added annual pipeline
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono text-slate-500 tabular-nums">
+                      $0
+                    </td>
+                    <td className="py-2.5 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                      +{formatUsd(roiSavings.additionalAnnualPipeline)}
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td className="py-2.5 px-5 font-medium text-slate-800">
+                      Added closed-won revenue / yr
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono text-slate-500 tabular-nums">
+                      $0
+                    </td>
+                    <td className="py-2.5 px-5 text-right font-mono font-semibold text-emerald-700 tabular-nums">
+                      +{formatUsd(roiSavings.additionalAnnualClosedRevenue)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>

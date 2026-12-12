@@ -395,24 +395,16 @@ export function BudgetScenarioComparison() {
     >
       {/* Header + Quick Presets */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b border-slate-200">
-        <div className="max-w-2xl">
+        <div className="max-w-xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A66C2]">
             <Scale className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Side-by-Side Budget Planner</span>
+            <span>Budget Planner</span>
           </div>
           <h2 className="mt-1 text-lg sm:text-xl font-bold tracking-tight text-slate-900">
-            Compare Conservative vs. Aggressive Budget Allocations
+            Conservative vs. Aggressive Budget
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Evaluate two LinkedIn investment plans side by side using your current{' '}
-            <span className="font-mono font-semibold text-slate-800 tabular-nums">
-              {formatUsd(state.roiInput.avgDealAcv)}
-            </span>{' '}
-            average deal size and{' '}
-            <span className="font-mono font-semibold text-slate-800 tabular-nums">
-              {state.roiInput.salesCycleDays}-day
-            </span>{' '}
-            sales cycle.
+          <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+            Modeled at {formatUsd(state.roiInput.avgDealAcv)} ACV · {state.roiInput.salesCycleDays}-day cycle
           </p>
         </div>
 
@@ -538,53 +530,37 @@ export function BudgetScenarioComparison() {
         </div>
 
         {/* Plain-English Boardroom Takeaway */}
-        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-lg px-4 py-3">
-          <strong className="text-slate-900">Executive Takeaway:</strong>{' '}
+        <p className="text-xs sm:text-sm text-slate-700 bg-slate-50 border border-slate-200/80 rounded-lg px-4 py-2.5">
+          <strong className="text-slate-900">Takeaway:</strong>{' '}
           {comparison.deltaAnnualSpend > 0 ? (
             <>
-              Shifting from{' '}
-              <span className="font-semibold text-slate-900">
-                {conservativePlan.name}
-              </span>{' '}
-              to{' '}
-              <span className="font-semibold text-slate-900">
-                {aggressivePlan.name}
-              </span>{' '}
-              invests{' '}
+              Adding{' '}
               <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                {formatUsd(comparison.deltaAnnualSpend)}
+                {formatUsd(comparison.deltaAnnualSpend)}/yr
               </span>{' '}
-              more per year to generate{' '}
+              generates{' '}
               <span className="font-mono font-semibold text-emerald-700 tabular-nums">
                 {formatSignedUsd(comparison.deltaAnnualCreditedRevenue)}
               </span>{' '}
-              in additional credited closed-won revenue (a{' '}
-              <span className="font-mono font-semibold text-[#0A66C2] tabular-nums">
-                {comparison.incrementalReturnRatio.toFixed(2)}x
-              </span>{' '}
-              incremental return on the added budget) and{' '}
+              in credited revenue ({comparison.incrementalReturnRatio.toFixed(2)}x incremental ROAS)
+              and{' '}
               <span className="font-mono font-semibold text-slate-900 tabular-nums">
                 {comparison.deltaMonthlySqls >= 0 ? '+' : ''}
-                {comparison.deltaMonthlySqls}
-              </span>{' '}
-              qualified leads every month.
+                {comparison.deltaMonthlySqls} SQLs/mo
+              </span>
+              .
             </>
           ) : (
             <>
-              At the same or lower annual ad spend,{' '}
-              <span className="font-semibold text-slate-900">
-                {aggressivePlan.name}
-              </span>{' '}
-              delivers{' '}
+              At equal or lower spend, automation alone adds{' '}
               <span className="font-mono font-semibold text-emerald-700 tabular-nums">
                 {formatSignedUsd(comparison.deltaAnnualCreditedRevenue)}
               </span>{' '}
-              in credited revenue variance and{' '}
+              credited revenue and{' '}
               <span className="font-mono font-semibold text-[#0A66C2] tabular-nums">
                 {formatSignedUsd(comparison.deltaAnnualSpendSaved)}
               </span>{' '}
-              in additional annual waste savings purely through stronger CRM automation and buyer
-              matching.
+              in waste savings.
             </>
           )}
         </p>

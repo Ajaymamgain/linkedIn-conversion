@@ -97,13 +97,12 @@ export function Tab3OrganicAndCompetitor({
   return (
     <div className="space-y-6">
       {part === 'all' && (
-      <div className="pb-5 border-b border-slate-200 max-w-3xl">
-        <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">
-          Content and competitor ads
+      <div className="pb-4 border-b border-slate-200 max-w-2xl">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          Top Posts &amp; Competitor Ads
         </h2>
-        <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-          Turn the strongest company posts into sponsored posts, then review ads competitors
-          have kept running.
+        <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          Boost proven organic posts and counter rival ads running 45+ days.
         </p>
       </div>
       )}
@@ -118,10 +117,10 @@ export function Tab3OrganicAndCompetitor({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Posts worth sponsoring
+                  Organic Posts to Boost
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Company posts that beat your engagement benchmark can become sponsored posts
+                  Posts above your engagement rate qualify as Thought Leader Ads.
                 </p>
               </div>
               <div className="text-right font-mono text-xs tabular-nums shrink-0">
@@ -313,10 +312,10 @@ export function Tab3OrganicAndCompetitor({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
-                  Competitor ads
+                  Competitor Ads
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Ads still running after 45 days are the ones buyers have already seen
+                  Ads running 45+ days signal sustained rival spend.
                 </p>
               </div>
               <div className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 tabular-nums shrink-0">

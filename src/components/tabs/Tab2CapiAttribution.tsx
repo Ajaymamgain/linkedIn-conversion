@@ -82,49 +82,42 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
       active: capiResult.liFatIdUsable,
       statusText: capiResult.liFatIdUsable
         ? capiResult.cookieExpired
-          ? 'Active via 1-year CRM backup'
-          : 'Active within 30-day cookie window'
+          ? 'Saved in CRM (1 yr)'
+          : 'Active (within 30d cookie)'
         : capiInput.hasLiFatId && capiResult.cookieExpired
-          ? 'Expired on Day 30 (not saved in CRM)'
+          ? 'Expired on Day 30'
           : 'Not connected',
-      impact: 'Planning estimate ~96%',
+      impact: '~96% match',
     },
     {
-      label: 'LinkedIn Lead Gen Form',
+      label: 'Lead Gen Form',
       active: capiInput.hasLeadUrn,
-      statusText: capiInput.hasLeadUrn
-        ? 'Connected directly from LinkedIn form'
-        : 'Not connected',
-      impact: 'Planning estimate ~98%',
+      statusText: capiInput.hasLeadUrn ? 'Connected' : 'Not connected',
+      impact: '~98% match',
     },
     {
-      label: 'Personal Email Address',
+      label: 'Personal Email',
       active: capiInput.hasPersonalEmail,
-      statusText: capiInput.hasPersonalEmail
-        ? 'Included (privacy-encrypted)'
-        : 'Not included',
-      impact: 'Planning estimate ~82%',
+      statusText: capiInput.hasPersonalEmail ? 'Included' : 'Not included',
+      impact: '~82% match',
     },
     {
-      label: 'Work Email Address',
+      label: 'Work Email',
       active: capiInput.hasWorkEmail,
-      statusText: capiInput.hasWorkEmail
-        ? 'Included (limited LinkedIn overlap)'
-        : 'Not included',
-      impact: 'Planning estimate ~25%',
+      statusText: capiInput.hasWorkEmail ? 'Included' : 'Not included',
+      impact: '~25% match',
     },
   ];
 
   return (
     <div className="space-y-6">
       {!embedded && (
-      <div className="pb-5 border-b border-slate-200 max-w-3xl">
-        <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900">
-          Credit for closed deals
+      <div className="pb-4 border-b border-slate-200 max-w-2xl">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+          Deal Credit &amp; Attribution Windows
         </h2>
-        <p className="mt-1.5 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-          Enterprise deals often take months to close while the LinkedIn click cookie lasts 30
-          days. The credit window is a setting you choose. LinkedIn starts it at 30 days.
+        <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          Test whether long B2B deals still earn credit after LinkedIn’s 30-day cookie expires.
         </p>
       </div>
       )}
@@ -132,7 +125,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
       {/* One-Click B2B Preset Scenarios */}
       <section aria-label="B2B preset scenarios" className="space-y-2.5">
         <div className="text-xs font-semibold text-slate-700">
-          Common Real-World Scenarios
+          Quick Scenarios
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           {CAPI_PRESETS.map((preset) => {
@@ -177,14 +170,14 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
           className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-6"
         >
           <h3 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-100">
-            Deal Timing &amp; Buyer Data
+            Deal Timing &amp; Signals
           </h3>
 
           {/* Conversion Day Slider */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="capi-day-slider" className="font-medium text-slate-700">
-                Days From First Ad Click to Deal Milestone
+                Days from Ad Click to Deal
               </label>
               <span className="font-mono font-semibold text-[#0A66C2] tabular-nums">
                 Day {capiInput.daysSinceTouchpoint}
@@ -218,7 +211,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="capi-lag-slider" className="font-medium text-slate-700">
-                CRM Upload Delay (After Deal Milestone)
+                CRM Upload Delay
               </label>
               <span
                 className={`font-mono font-semibold tabular-nums ${
@@ -244,9 +237,9 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
               className="w-full sim-slider"
             />
             <div className="flex justify-between font-mono text-[11px] text-slate-400 tabular-nums">
-              <span>Same Day</span>
+              <span>Live</span>
               <span>30d</span>
-              <span className="text-red-600 font-medium">90d Limit</span>
+              <span className="text-red-600 font-medium">90d max</span>
               <span>120d</span>
             </div>
           </div>
@@ -258,7 +251,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                 htmlFor="conversion-type"
                 className="block text-xs font-medium text-slate-700"
               >
-                Milestone you want credit for
+                Milestone
               </label>
               <select
                 id="conversion-type"
@@ -314,7 +307,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
 
           <div className="space-y-1.5">
             <label htmlFor="post-click-window" className="block text-xs font-medium text-slate-700">
-              How long after the click can this milestone still get credit?
+              Credit Window
             </label>
             <select
               id="post-click-window"
@@ -329,15 +322,12 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
             >
               {allowedPostClickWindows(capiInput.conversionType).map((days) => (
                 <option key={days} value={days}>
-                  {days} days{days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS ? ' (LinkedIn default)' : ''}
+                  {days} days{days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS ? ' (default)' : ''}
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-500 leading-snug">
-              This is a LinkedIn rule you set for the milestone. LinkedIn starts the credit
-              window at 30 days. 180 and 365 days are available only for some milestones,
-              including a qualified lead and a purchase. An upload older than 90 days is
-              rejected no matter which window you pick.
+            <p className="text-[11px] text-slate-500">
+              Starts at 30d. Uploads past 90 days are always rejected.
             </p>
           </div>
 
@@ -345,130 +335,115 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
           <div className="space-y-3 pt-4 border-t border-slate-100">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-800">
-                Buyer Data Sent to LinkedIn
+                Buyer Signals Sent
               </span>
               <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                Est. ~{capiResult.estimatedMatchProbability}% match
+                ~{capiResult.estimatedMatchProbability}% match
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {/* Click ID */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={capiInput.hasLiFatId}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'UPDATE_CAPI_INPUT',
-                      patch: { hasLiFatId: e.target.checked },
-                    })
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-                />
-                <span className="text-xs text-slate-700 leading-snug">
-                  <strong className="text-slate-900">LinkedIn Click ID</strong>
-                  <span className="block text-[11px] text-slate-500">
-                    Cookie lasts 30 days. About 96% is a planning estimate, not a LinkedIn rate.
-                  </span>
+              <label className="flex items-center justify-between gap-2 cursor-pointer text-xs text-slate-700">
+                <span className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={capiInput.hasLiFatId}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'UPDATE_CAPI_INPUT',
+                        patch: { hasLiFatId: e.target.checked },
+                      })
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                  />
+                  <strong className="text-slate-900 font-medium">LinkedIn Click ID</strong>
                 </span>
+                <span className="text-[11px] text-slate-400">30d cookie</span>
               </label>
 
               {/* Sub-toggle: Saved inside CRM */}
               {capiInput.hasLiFatId && (
-                <label className="ml-6 flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={capiInput.crmCachedLiFatId}
-                    onChange={(e) =>
-                      dispatch({
-                        type: 'UPDATE_CAPI_INPUT',
-                        patch: { crmCachedLiFatId: e.target.checked },
-                      })
-                    }
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-                  />
-                  <span className="text-xs text-slate-700 leading-snug">
-                    <strong className="text-slate-900">
-                      Saved in your CRM
-                    </strong>
-                    <span className="block text-[11px] text-slate-500">
-                      LinkedIn’s click cookie lasts 30 days. If you save the click ID in the CRM, LinkedIn can still match it for a year. That saved ID is separate from the credit window, which starts at 30 days.
-                      {capiResult.cookieExpired && !capiInput.crmCachedLiFatId && (
-                        <span className="block text-red-700 font-medium mt-0.5">
-                          Cookie expired on Day 30 — click ID was lost.
-                        </span>
-                      )}
-                    </span>
+                <label className="ml-6 flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer text-xs">
+                  <span className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={capiInput.crmCachedLiFatId}
+                      onChange={(e) =>
+                        dispatch({
+                          type: 'UPDATE_CAPI_INPUT',
+                          patch: { crmCachedLiFatId: e.target.checked },
+                        })
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                    />
+                    <span className="font-medium text-slate-900">Saved in CRM (1 yr)</span>
                   </span>
+                  {capiResult.cookieExpired && !capiInput.crmCachedLiFatId && (
+                    <span className="text-[11px] text-red-700 font-medium">Expired</span>
+                  )}
                 </label>
               )}
 
               {/* Lead Gen Form ID */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={capiInput.hasLeadUrn}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'UPDATE_CAPI_INPUT',
-                      patch: { hasLeadUrn: e.target.checked },
-                    })
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-                />
-                <span className="text-xs text-slate-700 leading-snug">
-                  <strong className="text-slate-900">LinkedIn Lead Gen Form ID</strong>
-                  <span className="block text-[11px] text-slate-500">
-                    Matches ~98% of buyers directly without relying on browser cookies
-                  </span>
+              <label className="flex items-center justify-between gap-2 cursor-pointer text-xs text-slate-700">
+                <span className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={capiInput.hasLeadUrn}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'UPDATE_CAPI_INPUT',
+                        patch: { hasLeadUrn: e.target.checked },
+                      })
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                  />
+                  <span className="font-medium text-slate-900">Lead Gen Form ID</span>
                 </span>
+                <span className="text-[11px] text-slate-400">~98% match</span>
               </label>
 
               {/* Work Email */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={capiInput.hasWorkEmail}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'UPDATE_CAPI_INPUT',
-                      patch: { hasWorkEmail: e.target.checked },
-                    })
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-                />
-                <span className="text-xs text-slate-700 leading-snug">
-                  <strong className="text-slate-900">Work Email Address</strong>
-                  <span className="block text-[11px] text-slate-500">
-                    Standalone ~25% match — most executives register LinkedIn with personal email
-                  </span>
+              <label className="flex items-center justify-between gap-2 cursor-pointer text-xs text-slate-700">
+                <span className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={capiInput.hasWorkEmail}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'UPDATE_CAPI_INPUT',
+                        patch: { hasWorkEmail: e.target.checked },
+                      })
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                  />
+                  <span className="font-medium text-slate-900">Work Email</span>
                 </span>
+                <span className="text-[11px] text-slate-400">~25% alone</span>
               </label>
 
               {/* Personal Email */}
-              <label className="flex items-start gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={capiInput.hasPersonalEmail}
-                  onChange={(e) =>
-                    dispatch({
-                      type: 'UPDATE_CAPI_INPUT',
-                      patch: { hasPersonalEmail: e.target.checked },
-                    })
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
-                />
-                <span className="text-xs text-slate-700 leading-snug">
-                  <strong className="text-slate-900">Personal Email Address</strong>
-                  <span className="block text-[11px] text-slate-500">
-                    High overlap with LinkedIn member profiles (~82% match)
-                  </span>
+              <label className="flex items-center justify-between gap-2 cursor-pointer text-xs text-slate-700">
+                <span className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={capiInput.hasPersonalEmail}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'UPDATE_CAPI_INPUT',
+                        patch: { hasPersonalEmail: e.target.checked },
+                      })
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                  />
+                  <span className="font-medium text-slate-900">Personal Email</span>
                 </span>
+                <span className="text-[11px] text-slate-400">~82% match</span>
               </label>
 
               {/* Phone & Name pair */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
                   <input
                     type="checkbox"
@@ -481,7 +456,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                     }
                     className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
                   />
-                  <span>Phone Number</span>
+                  <span>Phone</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
@@ -496,7 +471,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                     }
                     className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
                   />
-                  <span>First &amp; Last Name</span>
+                  <span>Full Name</span>
                 </label>
               </div>
             </div>
@@ -504,7 +479,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
 
           {/* Double-Counting Protection */}
           <div className="pt-4 border-t border-slate-100">
-            <label className="flex items-start gap-2.5 cursor-pointer">
+            <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700">
               <input
                 type="checkbox"
                 checked={capiInput.insightTagFiredSameEventId}
@@ -514,16 +489,10 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                     patch: { insightTagFiredSameEventId: e.target.checked },
                   })
                 }
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
+                className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
               />
-              <span className="text-xs text-slate-700 leading-snug">
-                <strong className="text-slate-900">
-                  Test Double-Counting Protection (Website Tag + CRM Sync)
-                </strong>
-                <span className="block text-[11px] text-slate-500">
-                  See how LinkedIn avoids counting the same lead twice when both your website tag
-                  and CRM report it.
-                </span>
+              <span className="font-medium text-slate-900">
+                Simulate duplicate Website Tag + CRM event
               </span>
             </label>
           </div>
@@ -545,7 +514,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                 <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
                   <span>{verdictStyle.shortTag}</span>
                   <span aria-hidden="true">·</span>
-                  <span>Planning estimate ~{capiResult.estimatedMatchProbability}% match</span>
+                  <span>~{capiResult.estimatedMatchProbability}% match</span>
                   <span aria-hidden="true">·</span>
                   <span>${capiInput.conversionValue.toLocaleString()} deal</span>
                 </div>
@@ -661,15 +630,9 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
           {/* Connected buyer signals */}
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-900">
-                  Active Buyer Matching Signals
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  All customer contact details are privacy-encrypted before matching to LinkedIn
-                  member profiles.
-                </p>
-              </div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Active Buyer Signals
+              </h3>
               <span className="font-mono text-xs text-slate-600 tabular-nums shrink-0">
                 {activeSignals.filter((s) => s.active).length}/4 active
               </span>

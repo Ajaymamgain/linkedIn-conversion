@@ -31,11 +31,10 @@ export function SignalHealthScorecard({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            How ready this deal is to match
+            Match Readiness
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            A planning estimate from identifier coverage and upload lag. LinkedIn does not
-            return this score.
+            Scored on buyer signals and upload speed.
           </p>
         </div>
 
@@ -45,7 +44,7 @@ export function SignalHealthScorecard({
             <span className="text-sm font-normal text-slate-400">/100</span>
           </div>
           <div className="text-[11px] font-mono text-slate-500 tabular-nums">
-            Simulator match est. ~{matchProbability}%
+            ~{matchProbability}% est. match
           </div>
         </div>
       </div>

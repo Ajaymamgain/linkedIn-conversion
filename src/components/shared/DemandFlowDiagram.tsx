@@ -47,26 +47,25 @@ export function DemandFlowDiagram({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            How spend turns into pipeline
+            Closed-Loop Demand Flow
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            See how connecting your CRM directly to LinkedIn improves targeting, eliminates
-            wasted ad spend on closed deals, and proves revenue impact.
+            Live CRM sync feeds closed deals back to LinkedIn and pauses won accounts.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-0.5 bg-[#0A66C2]" />
-            <span>Automated Revenue Signal</span>
+            <span>Revenue signal</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-0.5 bg-emerald-600" />
-            <span>Auto-Excluded Spend</span>
+            <span>Auto-excluded</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-0.5 bg-red-600" />
-            <span>Budget Leak / Risk</span>
+            <span>Budget leak</span>
           </span>
         </div>
       </div>
