@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownRight, Play, Sparkles, X } from 'lucide-react';
 import { useSimulation } from '../../context/SimulationContext';
+import { IMPRESSION_CAP_NOTE } from '../../lib/impressionCap';
 import { scrollToSection } from '../layout/Header';
 
 interface WaterfallTier {
@@ -608,6 +609,10 @@ export function DemandWaterfallFunnel() {
                 90 days max
               </span>
             </div>
+            <p className="pt-2 text-[11px] text-slate-600 leading-relaxed">
+              <span className="font-semibold text-slate-900">Account impression cap. </span>
+              {IMPRESSION_CAP_NOTE}
+            </p>
           </div>
         </aside>
       </div>

@@ -7,6 +7,7 @@ import {
   planAccessCall,
   type AccessCallId,
 } from '../../lib/engine/apiAccess';
+import { IMPRESSION_CAP_LOOP } from '../../lib/impressionCap';
 
 export function ApiAccessPanel() {
   const { state, dispatch } = useSimulation();
@@ -35,6 +36,10 @@ export function ApiAccessPanel() {
           request below is a dry run of what this app can do at its current product tiers.
           Nothing is sent to LinkedIn.
         </p>
+        <article className="mt-4 bg-white border border-slate-200 rounded-xl p-4">
+          <h3 className="text-sm font-semibold text-slate-900">Impression cap loop</h3>
+          <p className="mt-1 text-xs text-slate-600 leading-relaxed">{IMPRESSION_CAP_LOOP}</p>
+        </article>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
