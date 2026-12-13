@@ -41,7 +41,7 @@ export const LINKEDIN_CONSTANTS = {
 /** Documented post-click windows for conversion types that cannot use 180 or 365. */
 export const STANDARD_POST_CLICK_WINDOWS = [1, 7, 30, 90] as const;
 
-/** Documented view-through windows. 180 and 365 are not view-through values. */
+/** View-through windows for conversion types that cannot use 180 or 365. */
 export const VIEW_THROUGH_WINDOWS = [1, 7, 30, 90] as const;
 
 /**
@@ -151,23 +151,32 @@ export function clampPostClickWindow(conversionType: ConversionType, days: numbe
   return fallback ?? LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS;
 }
 
-/** Snap a view-through window onto 1, 7, 30, or 90. */
-export function clampViewThroughWindow(days: number): number {
-  if ((VIEW_THROUGH_WINDOWS as readonly number[]).includes(days)) return days;
-  const fallback = [...VIEW_THROUGH_WINDOWS].reverse().find((value) => value <= days);
+/** View-through windows. Extended types may also use 180 and 365, same as the click window. */
+export function allowedViewThroughWindows(conversionType?: ConversionType): readonly number[] {
+  if (conversionType && EXTENDED_WINDOW_CONVERSION_TYPES.includes(conversionType)) {
+    return EXTENDED_POST_CLICK_WINDOWS;
+  }
+  return VIEW_THROUGH_WINDOWS;
+}
+
+/** Snap a view-through window onto a value LinkedIn accepts for this conversion type. */
+export function clampViewThroughWindow(days: number, conversionType?: ConversionType): number {
+  const allowed = allowedViewThroughWindows(conversionType);
+  if (allowed.includes(days)) return days;
+  const fallback = [...allowed].reverse().find((value) => value <= days);
   return fallback ?? LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS;
 }
 
 /**
  * View-through window on a simulated API conversion rule.
  * An omitted value uses the API default of 7. Campaign Manager defaults to 90.
- * The value is not derived from the click window.
+ * The value is not derived from the click window. 180 and 365 need an extended type.
  */
-export function viewThroughWindowDays(requested?: number): number {
+export function viewThroughWindowDays(requested?: number, conversionType?: ConversionType): number {
   if (requested == null || Number.isNaN(requested)) {
     return LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS;
   }
-  return clampViewThroughWindow(requested);
+  return clampViewThroughWindow(requested, conversionType);
 }
 
 /**

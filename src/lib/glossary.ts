@@ -97,7 +97,7 @@ export const GLOSSARY: Record<GlossaryId, GlossaryEntry> = {
   },
   capi: {
     id: 'capi',
-    label: 'Conversions API',
+    label: 'CRM conversion sync',
     kind: 'definition',
     definition:
       'The path that sends a CRM event, such as a lead or a purchase, back to LinkedIn. LinkedIn uses it for matching and reporting. It is not a guarantee that every deal is credited.',
@@ -114,7 +114,7 @@ export const GLOSSARY: Record<GlossaryId, GlossaryEntry> = {
     label: 'Credit window',
     kind: 'rule',
     definition:
-      'The click window on the conversion. You choose 1, 7, 30, or 90 days. A qualified lead or a purchase can use 180 or 365. After the window, LinkedIn can accept the upload and still not credit the deal. Those lengths are LinkedIn rules.',
+      'The click window and the view window. You choose 1, 7, 30, or 90 days. A qualified lead or a purchase can use 180 or 365 for both. After the window, LinkedIn can accept the upload and still not credit the deal. Those lengths are LinkedIn rules.',
   },
   sync: {
     id: 'sync',
@@ -128,7 +128,7 @@ export const GLOSSARY: Record<GlossaryId, GlossaryEntry> = {
     label: 'Lead Gen Form',
     kind: 'definition',
     definition:
-      'The form a person fills in on LinkedIn. You receive the lead directly, which is a stronger match than a cookie that expired.',
+      'The form a person fills in while signed in to LinkedIn. The form response can be sent with a later CRM event and does not depend on the site cookie. LinkedIn does not publish a match rate for it.',
   },
   influenced: {
     id: 'influenced',

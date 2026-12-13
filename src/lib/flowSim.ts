@@ -101,7 +101,7 @@ export function routeAccount(
       advice = `Add ${deficit(metrics, 'IN_PIPELINE').toLocaleString()} people. Until then, ads to open opportunities do not run. The 300 minimum is a LinkedIn rule. The headcount is a planning estimate.`;
     } else {
       reason = `${account.name} is an open opportunity in a list LinkedIn can run.${waitNote}`;
-      advice = 'When the deal closes, upload it within 90 days and inside the credit window or the ads will not be credited.';
+      advice = 'Upload within 90 days of the conversion, or LinkedIn rejects it. A shorter credit window keeps a timely upload and does not credit it.';
     }
   } else if (account.crmStage === 'CLOSED_WON') {
     path.push('aware', 'matched', 'lead', 'opportunity', creditLane(capi));

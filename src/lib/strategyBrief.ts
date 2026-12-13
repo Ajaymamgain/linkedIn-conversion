@@ -70,8 +70,8 @@ export function explainAttribution(
 ): { headline: string; detail: string; fix: string } {
   if (result.status === 'REJECTED_90D_UPLOAD_LIMIT') {
     return {
-      headline: 'This deal will not be credited',
-      detail: `Deals that sit more than 90 days before a CRM upload will not be credited. This plan waits ${input.uploadLagDays} days. LinkedIn rejects an upload that old, even when the original click is still inside the credit window.`,
+      headline: 'This upload is rejected',
+      detail: `This plan waits ${input.uploadLagDays} days. LinkedIn rejects a conversion older than 90 days, so the event is not accepted and will not be credited. The limit is the conversion date, not the ad click.`,
       fix: 'Upload the deal within 90 days of when it happened. A quarterly spreadsheet that slips past day 90 is the usual cause.',
     };
   }
@@ -86,7 +86,7 @@ export function explainAttribution(
     return {
       headline: 'Counted once',
       detail:
-        'The website tag and the CRM sent the same event. LinkedIn stores the second copy and counts the deal once.',
+        'The website tag and the CRM sent the same event. LinkedIn counts it once, under the website tag, and drops the duplicate from the CRM count.',
       fix: 'Keep both signals. The duplicate does not inflate results.',
     };
   }
@@ -133,8 +133,8 @@ export function buildStrategyRecommendations(
   if (capiInput.uploadLagDays > 90) {
     notes.push({
       tone: 'warning',
-      title: 'Deals uploaded this late will not be credited',
-      detail: `LinkedIn rejects a conversion that happened more than 90 days ago. This plan waits ${capiInput.uploadLagDays} days to upload. Send the deal within 90 days of when it happened. A quarterly spreadsheet that slips past day 90 is rejected even when the original click is still inside the credit window.`,
+      title: 'This upload is older than 90 days',
+      detail: `LinkedIn rejects a conversion that happened more than 90 days ago, so the event is not accepted and will not be credited. This plan waits ${capiInput.uploadLagDays} days. The limit is the conversion date, not the ad click.`,
     });
   } else if (capiInput.daysSinceTouchpoint > capi.applicableLookbackDays) {
     notes.push({

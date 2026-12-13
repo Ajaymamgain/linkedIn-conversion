@@ -173,7 +173,7 @@ export function TabRoiAndFlow({
                 {formatUsd(roiSavings.annualRecoveredAttribution)}
               </div>
               <div className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
-                Match: {roiSavings.manualMatchRatePct}% &rarr;{' '}
+                Match estimate: {roiSavings.manualMatchRatePct}% &rarr;{' '}
                 <strong className="text-emerald-700">{roiSavings.apiMatchRatePct}%</strong>
               </div>
             </div>
@@ -189,7 +189,7 @@ export function TabRoiAndFlow({
               <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
                 <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="font-mono tabular-nums">
-                  +{roiSavings.projectedSqlLiftPct}% SQL lift
+                  +{roiSavings.projectedSqlLiftPct}% SQL lift, estimate
                 </span>
               </div>
             </div>

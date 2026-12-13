@@ -231,7 +231,7 @@ function simulationReducer(
         httpStatus: 200,
         summary:
           action.mode === 'API_NATIVE'
-            ? 'Simulator mode: audience edits are applied immediately, modeled as DMP company batch updates.'
+            ? 'Simulator mode: audience edits skip the weekly wait. LinkedIn can still take up to 48 hours for the first match, and up to 24 hours for a later change.'
             : 'Simulator mode: audience edits wait for a weekly list upload. LinkedIn has no weekly-CSV API; the upload is modeled as POST /dmpSegments/{id}/companies.',
         payload: {
           mode: action.mode,

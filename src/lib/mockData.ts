@@ -304,9 +304,9 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     urn: 'urn:li:ugcPost:7294018274110',
     author: 'Maya Lin',
     authorRole: 'VP of Revenue Marketing',
-    headline: 'Why 73% of B2B LinkedIn retargeting silently stops delivering ads',
+    headline: 'A matched audience under 300 members cannot be used',
     excerpt:
-      'We audited 40 enterprise ad accounts last quarter. Narrow pipeline campaigns paused without warning because their audiences dipped below LinkedIn’s 300-person minimum.',
+      'LinkedIn will not use a company or contact list that matches fewer than 300 members. Campaign Manager shows it as under 300. LinkedIn does not publish a share of campaigns that stop.',
     publishedAgo: '2 days ago',
     format: 'Document Carousel',
     impressions: 28400,
@@ -340,7 +340,7 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     authorRole: 'Head of Demand Generation',
     headline: 'How much ad budget do weekly suppression spreadsheets really waste?',
     excerpt:
-      'Every Friday upload leaves closed-won customers seeing awareness ads for 3.5 days on average. Automated CRM exclusions drop that wasted spend to zero.',
+      'A weekly file leaves closed accounts in market until the next upload. How many days and dollars that costs is this planner’s estimate, not a LinkedIn measurement.',
     publishedAgo: '6 days ago',
     format: 'Native Video',
     impressions: 15200,
@@ -372,9 +372,9 @@ export const INITIAL_ORGANIC_POSTS: OrganicPost[] = [
     urn: 'urn:li:ugcPost:7290982173910',
     author: 'Maya Lin',
     authorRole: 'VP of Revenue Marketing',
-    headline: 'The 90-day attribution trap: Why quarterly CRM uploads get ignored',
+    headline: 'A conversion older than 90 days is not processed',
     excerpt:
-      'A closed deal can use a credit window of up to a year. LinkedIn still will not credit it if the CRM upload arrives more than 90 days after the deal.',
+      'LinkedIn rejects a conversion whose date is more than 90 days old. That clock is the conversion, not the ad click. A timely upload can still go uncredited when the credit window is shorter than the sales cycle.',
     publishedAgo: '11 days ago',
     format: 'Document Carousel',
     impressions: 24100,

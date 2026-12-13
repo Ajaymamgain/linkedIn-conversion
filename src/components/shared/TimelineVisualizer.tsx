@@ -21,7 +21,7 @@ function dayToX(day: number): number {
 const MILESTONES = [
   { day: 0, label: 'Day 0', sub: 'Ad Click / Form' },
   { day: 30, label: 'Day 30', sub: 'Cookie Expires' },
-  { day: 90, label: 'Day 90', sub: 'CRM Upload Limit' },
+  { day: 90, label: 'Day 90', sub: 'Window option' },
   { day: 180, label: 'Day 180', sub: 'Only some milestones' },
   { day: 365, label: 'Day 365', sub: 'Only some milestones' },
 ];
@@ -67,7 +67,7 @@ export function TimelineVisualizer({ input, result }: TimelineVisualizerProps) {
             >
               +{input.uploadLagDays}d
             </span>{' '}
-            (90d max)
+            (conversion age, 90d max)
           </p>
         </div>
 

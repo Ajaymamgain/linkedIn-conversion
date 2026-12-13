@@ -30,7 +30,7 @@ export function StrategyExplainer() {
         </h2>
         <p className="mt-2 text-sm text-slate-600 leading-relaxed">
           This is a teaching simulator. You advertise to a <Term id="tal">named account list</Term>, then send
-          CRM outcomes back through the <Term id="capi">Conversions API</Term> so a closed deal can be{' '}
+          CRM outcomes back through a <Term id="capi">connector or integration</Term> so a closed deal can be{' '}
           <Term id="window">credited</Term> inside a window you set. Nothing on this page is sent to LinkedIn.
         </p>
       </div>

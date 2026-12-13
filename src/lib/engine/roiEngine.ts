@@ -394,7 +394,7 @@ export function calculateRoiAndDemandFlow(
       note:
         pipelineStage?.deliveryStatus === 'DELIVERY_BLOCKED'
           ? `Only ${pipelineStage.estimatedMatchedMembers} matched (<300 min)`
-          : `+${projectedSqlLiftPct}% more SQLs from revenue data`,
+          : `Estimate: +${projectedSqlLiftPct}% SQLs`,
     },
     {
       id: 'closed_won',
@@ -407,7 +407,7 @@ export function calculateRoiAndDemandFlow(
       conversionPct: roi.sqlToClosedWonRate,
       status: roi.apiStreamingSuppression ? 'NOMINAL' : 'LEAKING',
       note: roi.apiStreamingSuppression
-        ? 'Ads stopped immediately ($0 waste)'
+        ? 'Estimate: $0 after the list updates'
         : `Wasting $${Math.round(monthlySuppressionWasteManual).toLocaleString()}/mo during lag`,
     },
     {
@@ -427,7 +427,7 @@ export function calculateRoiAndDemandFlow(
             : 'LEAKING',
       note:
         apiMatchRatePct >= 75
-          ? `${apiMatchRatePct}% deal match trains smarter ads`
+          ? `Estimate: ${apiMatchRatePct}% planning match`
           : 'Weak match limits ad optimization',
     },
   ];

@@ -91,7 +91,7 @@ export function DemandWaterfallFunnel() {
         botWidth: 230,
         headline: 'LinkedIn pauses any list under 300 matched people',
         whyMatters:
-          'Narrow pipeline or exclusion lists silently stop serving if matched headcount dips below 300. Broadening titles or merging small tiers keeps delivery running.',
+          'A matched audience under 300 members cannot be used, including an exclusion. Campaign Manager shows it as under 300. The people count here is a 70% planning estimate.',
         signalImpact: `${reachableMembers.toLocaleString()} reachable buyers (~70% match)`,
         linkedinAction: 'Matched Audiences (300-member minimum)',
         targetSection: 'flow',
@@ -104,19 +104,19 @@ export function DemandWaterfallFunnel() {
         volumeLabel: monthlyLeads.toLocaleString(),
         subVolumeLabel: `CPL $${roiInput.blendedCpl}`,
         stepConvLabel: roiInput.useLeadGenFormUrn ? 'Native Lead Form' : 'Website form',
-        roleLabel: roiInput.useLeadGenFormUrn ? '98% direct match' : 'Cookie-dependent',
+        roleLabel: roiInput.useLeadGenFormUrn ? 'Signed-in lead' : 'Cookie-dependent',
         roleKind: roiInput.useLeadGenFormUrn ? 'good' : 'amber',
         fill: '#0284C7',
         fillHover: '#0369A1',
         topWidth: 224,
         botWidth: 186,
-        headline: 'Native Lead Gen Forms bypass cookie loss',
+        headline: 'A Lead Gen Form is tied to the signed-in member',
         whyMatters:
-          'When buyers submit a native LinkedIn Lead Gen Form, LinkedIn binds the response directly to their profile—protecting attribution even when browsers block cookies.',
+          'The person submits the form while signed in. Sending that form response with a later CRM event does not depend on the site cookie. LinkedIn does not publish a match rate for it.',
         signalImpact: roiInput.useLeadGenFormUrn
-          ? '~98% buyer profile match'
+          ? 'Match rate not published'
           : 'Relies on 30-day click cookie',
-        linkedinAction: 'Lead Sync & Engagement Retargeting',
+        linkedinAction: 'Lead form response',
         targetSection: 'flow',
       },
       {
@@ -127,17 +127,17 @@ export function DemandWaterfallFunnel() {
         volumeLabel: monthlySqls.toLocaleString(),
         subVolumeLabel: `${formatCompactUsd(monthlySqls * roiInput.avgDealAcv)} pipeline`,
         stepConvLabel: `${leadToSqlPct}% of leads`,
-        roleLabel: `+${roiSavings.projectedSqlLiftPct}% optimization lift`,
+        roleLabel: `Est. +${roiSavings.projectedSqlLiftPct}% SQL lift`,
         roleKind: 'primary',
         fill: '#0D9488',
         fillHover: '#0F766E',
         topWidth: 180,
         botWidth: 144,
-        headline: 'Feeding SQLs back trains LinkedIn to find real buyers',
+        headline: 'Qualified milestones can be sent back for optimization',
         whyMatters:
-          'Sending qualified pipeline milestones back via CRM sync gives LinkedIn high-intent training signals weeks before a deal closes—lifting SQL volume without extra spend.',
-        signalImpact: `+${formatCompactUsd(roiSavings.additionalAnnualPipeline)}/yr added pipeline`,
-        linkedinAction: 'Conversions API (Primary Optimization)',
+          'LinkedIn can use matched CRM events for optimization. Any extra pipeline on this page is this planner’s estimate, not a LinkedIn guarantee.',
+        signalImpact: `Est. +${formatCompactUsd(roiSavings.additionalAnnualPipeline)}/yr pipeline`,
+        linkedinAction: 'Closed-loop conversion',
         targetSection: 'timeline',
       },
       {
@@ -158,7 +158,7 @@ export function DemandWaterfallFunnel() {
         botWidth: 108,
         headline: 'Stop paying to advertise to accounts that already closed',
         whyMatters:
-          'Manual weekly spreadsheet uploads leave won and disqualified deals seeing ads for ~3.5 days every week. Live CRM exclusion pulls them out of market immediately.',
+          'This model estimates that a weekly file leaves closed accounts in market for about 3.5 days each week. A live list update removes them after LinkedIn processes it, which can take up to 48 hours the first time.',
         signalImpact: `${formatCompactUsd(roiSavings.annualAdSpendSaved)}/yr ad waste avoided`,
         linkedinAction: 'Automated Exclusion Audience',
         targetSection: 'flow',

@@ -52,7 +52,7 @@ const VERDICT_META: Record<
     icon: AlertTriangle,
   },
   REJECTED_90D_UPLOAD_LIMIT: {
-    headline: 'This deal will not be credited',
+    headline: 'This upload is rejected',
     shortTag: 'Upload too late',
     containerClass: 'bg-red-50/80 border-red-200',
     titleClass: 'text-red-950',
@@ -87,25 +87,25 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
         : capiInput.hasLiFatId && capiResult.cookieExpired
           ? 'Expired on Day 30'
           : 'Not connected',
-      impact: '~96% match',
+      impact: 'Estimate',
     },
     {
       label: 'Lead Gen Form',
       active: capiInput.hasLeadUrn,
       statusText: capiInput.hasLeadUrn ? 'Connected' : 'Not connected',
-      impact: '~98% match',
+      impact: 'Estimate',
     },
     {
       label: 'Personal Email',
       active: capiInput.hasPersonalEmail,
       statusText: capiInput.hasPersonalEmail ? 'Included' : 'Not included',
-      impact: '~82% match',
+      impact: 'Estimate',
     },
     {
       label: 'Work Email',
       active: capiInput.hasWorkEmail,
       statusText: capiInput.hasWorkEmail ? 'Included' : 'Not included',
-      impact: '~25% match',
+      impact: 'Estimate',
     },
   ];
 
@@ -340,7 +340,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                 Buyer Signals Sent
               </span>
               <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                ~{capiResult.estimatedMatchProbability}% match
+                ~{capiResult.estimatedMatchProbability}% match, estimate
               </span>
             </div>
 
@@ -403,7 +403,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                   />
                   <span className="font-medium text-slate-900">Lead Gen Form ID</span>
                 </span>
-                <span className="text-[11px] text-slate-400">~98% match</span>
+                <span className="text-[11px] text-slate-400">Estimate</span>
               </label>
 
               {/* Work Email */}
@@ -422,7 +422,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                   />
                   <span className="font-medium text-slate-900">Work Email</span>
                 </span>
-                <span className="text-[11px] text-slate-400">~25% alone</span>
+                <span className="text-[11px] text-slate-400">Estimate</span>
               </label>
 
               {/* Personal Email */}
@@ -441,7 +441,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                   />
                   <span className="font-medium text-slate-900">Personal Email</span>
                 </span>
-                <span className="text-[11px] text-slate-400">~82% match</span>
+                <span className="text-[11px] text-slate-400">Estimate</span>
               </label>
 
               {/* Phone & Name pair */}
@@ -516,7 +516,7 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
                 <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
                   <span>{verdictStyle.shortTag}</span>
                   <span aria-hidden="true">·</span>
-                  <span>~{capiResult.estimatedMatchProbability}% match</span>
+                  <span>~{capiResult.estimatedMatchProbability}% match, estimate</span>
                   <span aria-hidden="true">·</span>
                   <span>${capiInput.conversionValue.toLocaleString()} deal</span>
                 </div>

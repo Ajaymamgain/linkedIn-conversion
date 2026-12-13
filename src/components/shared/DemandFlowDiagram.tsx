@@ -50,7 +50,7 @@ export function DemandFlowDiagram({
             Closed-Loop Demand Flow
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Live CRM sync feeds closed deals back to LinkedIn and pauses won accounts.
+            Live CRM sync sends closed deals back. The first list match can take up to 48 hours.
           </p>
         </div>
 
@@ -158,7 +158,7 @@ export function DemandFlowDiagram({
             fontWeight={600}
             fill={feedbackColor}
           >
-            {`Revenue Feedback Loop: ${roiSavings.apiMatchRatePct}% Match (vs ${roiSavings.manualMatchRatePct}% Manual) · +${roiSavings.projectedSqlLiftPct}% More SQLs`}
+            {`Estimate: ${roiSavings.apiMatchRatePct}% match vs ${roiSavings.manualMatchRatePct}% · +${roiSavings.projectedSqlLiftPct}% SQLs`}
           </text>
 
           {/* Auto-Exclusion Branch (Bottom: Stage 4 -> Stage 1 Exclusion) */}
@@ -198,7 +198,7 @@ export function DemandFlowDiagram({
             fill={suppressionColor}
           >
             {roiInput.apiStreamingSuppression
-              ? `Instant Ad Exclusion Active · Saving $${roiSavings.monthlySuppressionWasteManual.toLocaleString()}/mo`
+              ? `Est. live exclusion · $${roiSavings.monthlySuppressionWasteManual.toLocaleString()}/mo`
               : `Weekly Spreadsheet Delay · Wasting $${roiSavings.monthlySuppressionWasteManual.toLocaleString()}/mo`}
           </text>
 
