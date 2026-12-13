@@ -210,7 +210,7 @@ export function applyLeadGenFormSubmission(
       previousState,
       transitioned: previousState !== 'IN_PIPELINE',
       queuedForManualCsv: false,
-      actionSummary: `Lead Sync webhook ingested for ${account.name} — promoted ${previousState} -> IN_PIPELINE immediately.`,
+      actionSummary: `Lead Sync webhook ingested for ${account.name} — promoted ${previousState} -> IN_PIPELINE in this simulator.`,
     };
   }
 

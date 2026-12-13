@@ -55,7 +55,7 @@ Rules the engines still enforce:
 
 - A list under 300 matched people, including an exclusion list, cannot run.
 - A conversion older than 90 days is rejected. A count of exactly 90 is accepted.
-- The click window is a setting. Allowed values are 1, 7, 30, and 90 days. Some milestones, including a qualified lead and a purchase, may also use 180 and 365. View-through windows are 1, 7, 30, or 90. Campaign Manager defaults to 90 days after a click and 90 after a view. An unset API rule defaults to 30 and 7. This planner starts at 30.
+- The click window is a setting. Allowed values are 1, 7, 30, and 90 days. Some milestones, including a qualified lead and a purchase, may also use 180 and 365. View-through uses the same sets: 1, 7, 30, or 90, and 180 or 365 for those same milestones. Campaign Manager defaults to 90 days after a click and 90 after a view. An unset API rule defaults to 30 and 7. This planner starts at 30.
 - A duplicate of a website-tag event is kept and counted once. A weak identifier set is kept with a low-match planning estimate.
 - Advertising edits above 5 ad accounts are refused in the developer view. Audience, lead, and conversion steps are not cut off by that cap.
 

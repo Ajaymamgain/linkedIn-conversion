@@ -1,6 +1,6 @@
 /** Marketer-facing note. Rules and the impression-share estimate are labeled in the sentence. */
 export const IMPRESSION_CAP_NOTE =
-  'Website Visit, Lead Gen, and Conversion campaigns have no native per-company impression cap. LinkedIn’s frequency cap is a member limit and the API only supports it on Brand Awareness, fully on Connected TV (LinkedIn rule), so a few very active accounts can absorb a large share of impressions (estimate). Teams pull company impressions from reporting and exclude over-exposed accounts with a Matched Audience: the first match can take up to 48 hours, a later change up to 24 hours, and the list only runs at 300 matched members (LinkedIn rules).';
+  'Website Visit, Lead Gen, and Conversion campaigns have no native per-company impression cap. LinkedIn’s frequency cap is a member limit, and that control is only on Brand Awareness, fully on Connected TV (LinkedIn rule), so a few very active accounts can absorb a large share of impressions (estimate). Teams pull company impressions from reporting and exclude over-exposed accounts with a Matched Audience: the first match can take up to 48 hours, a later change up to 24 hours, and the list only runs at 300 matched members (LinkedIn rules).';
 
 /** Developer-only loop. Every number here is in current LinkedIn docs. */
 export const IMPRESSION_CAP_LOOP =

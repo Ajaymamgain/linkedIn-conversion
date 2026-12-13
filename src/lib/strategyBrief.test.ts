@@ -73,7 +73,8 @@ describe('marketer recommendations', () => {
       { ...CAPI_PRESETS[0].input, uploadLagDays: 95, daysSinceTouchpoint: 20 },
       late
     );
-    expect(copy.detail).toContain('more than 90 days');
+    expect(copy.detail).toContain('older than 90 days');
+    expect(copy.detail).toContain('not accepted');
     expect(copy.detail).toContain('will not be credited');
     expect(copy.fix.toLowerCase()).toContain('within 90 days');
     expect(copy.detail).not.toMatch(/HTTP|\/rest\//);

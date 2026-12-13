@@ -200,7 +200,7 @@ function PlanColumn({
                 }
                 className="h-4 w-4 rounded border-slate-300 text-[#0A66C2] focus:ring-[#0A66C2]"
               />
-              <span>Instant Ad Exclusions</span>
+              <span>Live list updates</span>
             </label>
 
             <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">

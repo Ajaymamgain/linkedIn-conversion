@@ -459,8 +459,9 @@ export function Tab1AbmStateMachine({
                 <strong className="font-mono text-slate-900 tabular-nums">
                   {wastedSpend.suppressedOrClosedCount} closed accounts
                 </strong>{' '}
-                keep seeing ads for ~{wastedSpend.averageLagDays} days under weekly uploads. Live
-                CRM sync excludes them immediately.
+                keep seeing ads for about {wastedSpend.averageLagDays} days under weekly uploads.
+                That gap is this model’s estimate. A live list update removes them after LinkedIn
+                processes it, which can take up to 48 hours the first time.
               </p>
             </div>
 
@@ -484,7 +485,7 @@ export function Tab1AbmStateMachine({
                   $0.00
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">
-                  Instant ad exclusion
+                  Estimate after processing
                 </div>
               </div>
 

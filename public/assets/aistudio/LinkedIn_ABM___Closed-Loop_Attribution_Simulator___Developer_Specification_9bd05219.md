@@ -87,7 +87,7 @@ Version header: `Linkedin-Version: 202611`. Protocol: `X-Restli-Protocol-Version
 - Campaign Manager default for most conversions: 90-day click and 90-day view ([Help a426359](https://www.linkedin.com/help/lms/answer/a426359)). The manual choices are 1, 7, 30, or 90. 180 and 365 are available only through the Conversions API or a CSV upload, and only for Submit Application, Purchase, Add to Cart, Qualified Lead, MQL, SQL, and Lead.
 - API default when `POST /rest/conversions` omits the fields: `postClickAttributionWindowSize` 30 and `viewThroughAttributionWindowSize` 7 ([conversion tracking](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/conversion-tracking)).
 - This planner starts at the API click default of 30. It does not start at Campaign Manager’s 90.
-- `viewThroughAttributionWindowSize`: 1, 7, 30, or 90. It is not derived from the click window. API default 7. Campaign Manager default 90.
+- `viewThroughAttributionWindowSize`: 1, 7, 30, or 90, plus 180 and 365 for the same conversion types that allow those click windows. It is not derived from the click window. API default 7. Campaign Manager default 90.
 - Event registration has used a 30-day click window and a 30-day view window since April 2025 (Help a426359). That exception is not applied to the other conversion types in this simulator.
 - Headline Conversions adds click-through and view-through conversions and can include modeled conversions ([Help a422513](https://www.linkedin.com/help/lms/answer/a422513), [Help a546228](https://www.linkedin.com/help/lms/answer/a546228)).
 - Event types use the API enums. Key page view is `KEY_PAGE_VIEW`. Job apply is `APPLY_JOB`.

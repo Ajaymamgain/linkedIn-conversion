@@ -10,6 +10,7 @@ describe('impression cap copy', () => {
     expect(IMPRESSION_CAP_NOTE).toMatch(/48 hours/);
     expect(IMPRESSION_CAP_NOTE).toMatch(/24 hours/);
     expect(IMPRESSION_CAP_NOTE.toLowerCase()).not.toContain('automatically shift');
+    expect(IMPRESSION_CAP_NOTE).not.toMatch(/\bAPI\b/);
   });
 
   it('keeps the developer loop to documented API facts', () => {

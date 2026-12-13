@@ -8,6 +8,7 @@ import {
   LINKEDIN_CONSTANTS,
   allowedPostClickWindows,
   clampPostClickWindow,
+  allowedViewThroughWindows,
   clampViewThroughWindow,
   viewThroughWindowDays,
 } from './constants';
@@ -50,7 +51,7 @@ describe('conversion rules and ingestion', () => {
     expect(clampPostClickWindow('PURCHASE', 365)).toBe(365);
   });
 
-  it('uses the API view-through default of 7 and only 1, 7, 30, or 90', () => {
+  it('uses the API view-through default of 7, and 180 or 365 only for extended types', () => {
     expect(LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS).toBe(7);
     expect(LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_VIEW_THROUGH_WINDOW_DAYS).toBe(90);
     expect(LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_POST_CLICK_WINDOW_DAYS).toBe(90);
@@ -62,6 +63,10 @@ describe('conversion rules and ingestion', () => {
     expect(clampViewThroughWindow(14)).toBe(7);
     expect(clampViewThroughWindow(180)).toBe(90);
     expect(clampViewThroughWindow(365)).toBe(90);
+    expect(allowedViewThroughWindows('PURCHASE')).toEqual([1, 7, 30, 90, 180, 365]);
+    expect(allowedViewThroughWindows('KEY_PAGE_VIEW')).toEqual([1, 7, 30, 90]);
+    expect(clampViewThroughWindow(365, 'PURCHASE')).toBe(365);
+    expect(clampViewThroughWindow(365, 'KEY_PAGE_VIEW')).toBe(90);
     for (const days of [1, 7, 30, 90, 180, 365]) {
       const result = evaluateCapiSimulation({
         ...baseInput,
