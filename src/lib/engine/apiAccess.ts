@@ -575,7 +575,7 @@ export function planAccessCall(
             policyStatus: 'PASS',
             httpStatus: 201,
             summary:
-              'Conversions API Standard can create the rule. The window is a rule setting. Default post-click is 30 days.',
+              'Conversions API Standard can create the rule. An unset API rule defaults to 30 days after a click and 7 after a view. Campaign Manager defaults to 90 and 90.',
             payload: result.conversionRule as unknown as Record<string, unknown>,
             response: { status: 201, id: LINKEDIN_CONSTANTS.EXAMPLE_CONVERSION_URN },
           },

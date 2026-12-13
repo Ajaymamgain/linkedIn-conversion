@@ -239,7 +239,7 @@ export function calculateRoiAndDemandFlow(
     hasFirstLastName: false,
     insightTagFiredSameEventId: false,
     conversionValue: roi.avgDealAcv,
-    // Manual plans leave the conversion rule on LinkedIn's 30-day default.
+    // The comparison leaves this rule on the API click default of 30, not Campaign Manager's 90.
     postClickAttributionWindowDays: 30,
   };
 
@@ -267,7 +267,7 @@ export function calculateRoiAndDemandFlow(
     manualEval.status === 'REJECTED_90D_UPLOAD_LIMIT'
       ? `Rejected: Uploading CRM deals ${manualCapiInput.uploadLagDays} days late exceeds LinkedIn's 90-day limit`
       : manualEval.status === 'ACCEPTED_OUTSIDE_WINDOW'
-        ? `Accepted by the API, but the conversion rule is still on a ${manualEval.applicableLookbackDays}-day post-click window, so a day-${manualCapiInput.daysSinceTouchpoint} purchase is not attributed`
+        ? `The manual rule is still on a ${manualEval.applicableLookbackDays}-day click window, the API default, so a day-${manualCapiInput.daysSinceTouchpoint} purchase is not credited. Campaign Manager starts at 90`
         : manualEval.cookieExpired
           ? 'Browser cookie expired after 30 days. Simulator estimate: work email alone matches about 25% of members. That percentage is not a LinkedIn statistic.'
           : null;

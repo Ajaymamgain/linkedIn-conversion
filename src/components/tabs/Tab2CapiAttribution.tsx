@@ -322,12 +322,18 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
             >
               {allowedPostClickWindows(capiInput.conversionType).map((days) => (
                 <option key={days} value={days}>
-                  {days} days{days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS ? ' (default)' : ''}
+                  {`${days} days${
+                    days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS
+                      ? ' (API default)'
+                      : days === LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_POST_CLICK_WINDOW_DAYS
+                        ? ' (Campaign Manager)'
+                        : ''
+                  }`}
                 </option>
               ))}
             </select>
             <p className="text-[11px] text-slate-500">
-              Starts at 30d. Uploads past 90 days are always rejected.
+              Campaign Manager starts at 90 days after a click and 90 after a view (LinkedIn rule). This planner starts at the API default: 30 days after a click and 7 after a view. Uploads past 90 days are rejected.
             </p>
           </div>
 
@@ -535,6 +541,9 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
               <span className="font-semibold">What to do:</span>{' '}
               {developerView ? capiResult.remediationAdvice : plainVerdict.fix}
             </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              <span className="font-semibold text-slate-600">LinkedIn rule.</span> The headline Conversions number adds click-through and view-through conversions, and it can include modeled conversions, so it is not directly comparable to Google or Meta.
+            </p>
           </div>
 
           {/* Attribution Health Scorecard */}

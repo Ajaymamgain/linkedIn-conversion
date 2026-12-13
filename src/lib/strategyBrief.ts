@@ -79,7 +79,7 @@ export function explainAttribution(
     return {
       headline: 'Saved, but outside the credit window',
       detail: `The deal is on day ${input.daysSinceTouchpoint}. The credit window is ${result.applicableLookbackDays} days, so LinkedIn keeps the upload and does not credit the ads.`,
-      fix: 'Lengthen the credit window if this milestone allows it, or send an earlier milestone such as a qualified lead. LinkedIn’s starting window is 30 days. You choose a longer one. It is not applied for you.',
+      fix: 'Lengthen the credit window if this milestone allows it, or send an earlier milestone such as a qualified lead. Campaign Manager starts at 90 days after a click. This planner starts at the API default of 30. A longer window is a setting, not an automatic one.',
     };
   }
   if (result.status === 'ACCEPTED_DEDUPLICATED') {

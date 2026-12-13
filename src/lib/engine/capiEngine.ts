@@ -27,7 +27,7 @@ export function buildConversionRule(input: CapiSimulationInput): LinkedInConvers
     account: LINKEDIN_CONSTANTS.EXAMPLE_AD_ACCOUNT_URN,
     conversionMethod: 'CONVERSIONS_API',
     postClickAttributionWindowSize: postClick,
-    viewThroughAttributionWindowSize: viewThroughWindowDays(postClick),
+    viewThroughAttributionWindowSize: viewThroughWindowDays(),
     attributionType: 'LAST_TOUCH_BY_CAMPAIGN',
     type: input.conversionType,
   };
@@ -175,7 +175,7 @@ export function evaluateCapiSimulation(input: CapiSimulationInput): CapiSimulati
       `The Conversions API accepts this event (HTTP 201). It will not be attributed, because day ${input.daysSinceTouchpoint} is outside the ${applicableLookbackDays}-day post-click window on this conversion rule.`
     );
     reasons.push(
-      `The default post-click window is ${LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS} days. This conversion type allows up to ${maxWindow} days. 180 and 365 are available only for LEAD, QUALIFIED_LEAD, MARKETING_QUALIFIED_LEAD, SALES_QUALIFIED_LEAD, PURCHASE, ADD_TO_CART, and SUBMIT_APPLICATION.`
+      `An unset API rule defaults to ${LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS} days after a click and ${LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS} days after a view. Campaign Manager defaults to ${LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_POST_CLICK_WINDOW_DAYS} and ${LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_VIEW_THROUGH_WINDOW_DAYS}. This conversion type allows up to ${maxWindow} days after a click. 180 and 365 are available only for LEAD, QUALIFIED_LEAD, MARKETING_QUALIFIED_LEAD, SALES_QUALIFIED_LEAD, PURCHASE, ADD_TO_CART, and SUBMIT_APPLICATION.`
     );
     remediationAdvice =
       maxWindow > applicableLookbackDays

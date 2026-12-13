@@ -84,8 +84,12 @@ Version header: `Linkedin-Version: 202611`. Protocol: `X-Restli-Protocol-Version
 - `conversionMethod`: `CONVERSIONS_API`
 - `attributionType`: `LAST_TOUCH_BY_CAMPAIGN`
 - `postClickAttributionWindowSize`: 1, 7, 30, or 90. Also 180 and 365 only for `LEAD`, `QUALIFIED_LEAD`, `MARKETING_QUALIFIED_LEAD`, `SALES_QUALIFIED_LEAD`, `PURCHASE`, `ADD_TO_CART`, `SUBMIT_APPLICATION`. `MARKETING_QUALIFIED_LEAD` and `SALES_QUALIFIED_LEAD` exist from version 202608.
-- Default post-click in this app: 30.
-- `viewThroughAttributionWindowSize`: 30 when post-click is at least 30, else 7 or 1.
+- Campaign Manager default for most conversions: 90-day click and 90-day view ([Help a426359](https://www.linkedin.com/help/lms/answer/a426359)). The manual choices are 1, 7, 30, or 90. 180 and 365 are available only through the Conversions API or a CSV upload, and only for Submit Application, Purchase, Add to Cart, Qualified Lead, MQL, SQL, and Lead.
+- API default when `POST /rest/conversions` omits the fields: `postClickAttributionWindowSize` 30 and `viewThroughAttributionWindowSize` 7 ([conversion tracking](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/conversion-tracking)).
+- This planner starts at the API click default of 30. It does not start at Campaign Manager’s 90.
+- `viewThroughAttributionWindowSize`: 1, 7, 30, or 90. It is not derived from the click window. API default 7. Campaign Manager default 90.
+- Event registration has used a 30-day click window and a 30-day view window since April 2025 (Help a426359). That exception is not applied to the other conversion types in this simulator.
+- Headline Conversions adds click-through and view-through conversions and can include modeled conversions ([Help a422513](https://www.linkedin.com/help/lms/answer/a422513), [Help a546228](https://www.linkedin.com/help/lms/answer/a546228)).
 - Event types use the API enums. Key page view is `KEY_PAGE_VIEW`. Job apply is `APPLY_JOB`.
 
 The window is applied in reporting. It is not an upload rejection.
@@ -152,7 +156,7 @@ Matched Audiences writes are not gated by the Advertising edit cap. Creative and
 - dedup and low match as HTTP 201
 - under-300 exclusion as `DELIVERY_BLOCKED`, and a large enough exclusion as `EXCLUDED`
 - Development tier allows 5 write accounts and blocks 6
-- the manual plan staying on a 30-day window while the API-native plan uses 365
+- the manual plan staying on the API click default of 30 days, with view-through at 7, while the closed-loop plan uses a 365-day click window
 
 ## 9. Out of scope
 
