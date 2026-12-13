@@ -55,8 +55,8 @@ export function ExecutiveBrief() {
       body: 'LinkedIn rule. Company lists, contact lists, website visitor lists, and exclusion lists all need 300 matched people. Below that, delivery is blocked.',
     },
     {
-      title: 'Credit window starts at 30 days',
-      body: 'LinkedIn rule. You choose 1, 7, 30, or 90 days. A qualified lead or a purchase can also use 180 or 365. The longer window is a setting, not an automatic one.',
+      title: 'A longer window is a setting',
+      body: 'LinkedIn rule. You choose 1, 7, 30, or 90 days. A qualified lead or a purchase can also use 180 or 365. The longer window is not applied for you.',
     },
     {
       title: '90 days is the upload limit',

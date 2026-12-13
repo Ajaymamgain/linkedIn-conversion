@@ -283,7 +283,7 @@ export function strategyLessons(result: SpendChainResult): StrategyLesson[] {
     lessons.push({
       id: 'window',
       title: 'Strategy lesson: a short credit window hides a long B2B cycle',
-      body: 'The upload can succeed and the deal can still be uncredited when the sales cycle is longer than the post-click window. New conversion rules start at 30 days. A qualified lead or a purchase can be set longer, up to 365 days. That length is a LinkedIn rule.',
+      body: 'The upload can succeed and the deal can still be uncredited when the sales cycle is longer than the click window. A rule set up through a connector or integration starts at 30 days after a click and 7 after a view; one made in Campaign Manager starts at 90 and 90. A cycle past 90 days, or a window left at 30, still hides a long B2B deal. 180 and 365 days are a LinkedIn rule for a qualified lead or a purchase.',
     });
   }
   if (result.suppressionWaste > 0) {
@@ -346,7 +346,7 @@ export function mistakeRows(result: SpendChainResult, pausedShare: number): Mist
     },
     {
       id: 'window',
-      mistake: 'Judging a long cycle with a 30-day window',
+      mistake: 'Judging a long cycle with a short click window',
       fix: 'Set the credit window at least as long as the sales cycle, on a conversion type that allows it.',
       happening: result.outsideWindow,
       now: result.outsideWindow

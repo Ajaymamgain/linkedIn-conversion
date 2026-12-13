@@ -114,7 +114,7 @@ export const GLOSSARY: Record<GlossaryId, GlossaryEntry> = {
     label: 'Credit window',
     kind: 'rule',
     definition:
-      'postClickAttributionWindowSize on the conversion rule. New rules start at 30 days. A qualified lead or a purchase can be set to 90, 180, or 365. After the window, LinkedIn can accept the upload and still not credit the deal.',
+      'The click window on the conversion. You choose 1, 7, 30, or 90 days. A qualified lead or a purchase can use 180 or 365. After the window, LinkedIn can accept the upload and still not credit the deal. Those lengths are LinkedIn rules.',
   },
   sync: {
     id: 'sync',

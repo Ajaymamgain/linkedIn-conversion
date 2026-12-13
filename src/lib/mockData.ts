@@ -257,7 +257,7 @@ export const CAPI_PRESETS: CapiPreset[] = [
     shortLabel: 'Day 210 · Enterprise Deal Won',
     title: 'Day 210 Closed-Won — Valid when the rule is set to 365 days',
     description:
-      'This closed deal is on day 210, and the credit window is set to 365 days. The usual 30-day window would keep the upload and would not credit the ads.',
+      'This closed deal is on day 210, and the credit window is set to 365 days. A 30-day or 90-day click window would keep the upload and would not credit it.',
     input: {
       daysSinceTouchpoint: 210,
       uploadLagDays: 1,

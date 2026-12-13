@@ -10,8 +10,17 @@ export const LINKEDIN_CONSTANTS = {
   LI_FAT_ID_SERVER_CACHE_TTL_DAYS: 365,
   /** conversionHappenedAt older than this is the only hard ingestion rejection. */
   CAPI_MAX_UPLOAD_CUTOFF_DAYS: 90,
-  /** Default postClickAttributionWindowSize on a new conversion rule. */
+  /**
+   * postClickAttributionWindowSize when POST /rest/conversions omits it.
+   * This planner starts here. Campaign Manager starts at 90.
+   */
   DEFAULT_POST_CLICK_WINDOW_DAYS: 30,
+  /** viewThroughAttributionWindowSize when POST /rest/conversions omits it. */
+  DEFAULT_VIEW_THROUGH_WINDOW_DAYS: 7,
+  /** Campaign Manager default click window for most conversions. Help a426359. */
+  CAMPAIGN_MANAGER_POST_CLICK_WINDOW_DAYS: 90,
+  /** Campaign Manager default view window for most conversions. Help a426359. */
+  CAMPAIGN_MANAGER_VIEW_THROUGH_WINDOW_DAYS: 90,
   DEV_TIER_WRITE_ACCOUNT_LIMIT: 5,
   DEV_TIER_TEST_ACCOUNT_CREATE_LIMIT: 1,
   API_PROTOCOL_VERSION: '2.0.0',
@@ -31,6 +40,9 @@ export const LINKEDIN_CONSTANTS = {
 
 /** Documented post-click windows for conversion types that cannot use 180 or 365. */
 export const STANDARD_POST_CLICK_WINDOWS = [1, 7, 30, 90] as const;
+
+/** Documented view-through windows. 180 and 365 are not view-through values. */
+export const VIEW_THROUGH_WINDOWS = [1, 7, 30, 90] as const;
 
 /**
  * Documented post-click windows for SUBMIT_APPLICATION, PURCHASE, ADD_TO_CART,
@@ -139,15 +151,23 @@ export function clampPostClickWindow(conversionType: ConversionType, days: numbe
   return fallback ?? LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS;
 }
 
+/** Snap a view-through window onto 1, 7, 30, or 90. */
+export function clampViewThroughWindow(days: number): number {
+  if ((VIEW_THROUGH_WINDOWS as readonly number[]).includes(days)) return days;
+  const fallback = [...VIEW_THROUGH_WINDOWS].reverse().find((value) => value <= days);
+  return fallback ?? LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS;
+}
+
 /**
- * View-through value placed on the simulated conversion rule.
- * The official create sample uses 30. Shorter post-click windows use 7 or 1
- * so view-through does not exceed post-click.
+ * View-through window on a simulated API conversion rule.
+ * An omitted value uses the API default of 7. Campaign Manager defaults to 90.
+ * The value is not derived from the click window.
  */
-export function viewThroughWindowDays(postClickDays: number): number {
-  if (postClickDays >= 30) return 30;
-  if (postClickDays >= 7) return 7;
-  return 1;
+export function viewThroughWindowDays(requested?: number): number {
+  if (requested == null || Number.isNaN(requested)) {
+    return LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS;
+  }
+  return clampViewThroughWindow(requested);
 }
 
 /**

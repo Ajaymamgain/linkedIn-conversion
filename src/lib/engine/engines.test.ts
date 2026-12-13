@@ -8,6 +8,8 @@ import {
   LINKEDIN_CONSTANTS,
   allowedPostClickWindows,
   clampPostClickWindow,
+  clampViewThroughWindow,
+  viewThroughWindowDays,
 } from './constants';
 import { calculateRoiAndDemandFlow, INITIAL_ROI_INPUT } from './roiEngine';
 import { planAccessCall } from './apiAccess';
@@ -48,6 +50,28 @@ describe('conversion rules and ingestion', () => {
     expect(clampPostClickWindow('PURCHASE', 365)).toBe(365);
   });
 
+  it('uses the API view-through default of 7 and only 1, 7, 30, or 90', () => {
+    expect(LINKEDIN_CONSTANTS.DEFAULT_VIEW_THROUGH_WINDOW_DAYS).toBe(7);
+    expect(LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_VIEW_THROUGH_WINDOW_DAYS).toBe(90);
+    expect(LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_POST_CLICK_WINDOW_DAYS).toBe(90);
+    expect(viewThroughWindowDays()).toBe(7);
+    expect(clampViewThroughWindow(1)).toBe(1);
+    expect(clampViewThroughWindow(7)).toBe(7);
+    expect(clampViewThroughWindow(30)).toBe(30);
+    expect(clampViewThroughWindow(90)).toBe(90);
+    expect(clampViewThroughWindow(14)).toBe(7);
+    expect(clampViewThroughWindow(180)).toBe(90);
+    expect(clampViewThroughWindow(365)).toBe(90);
+    for (const days of [1, 7, 30, 90, 180, 365]) {
+      const result = evaluateCapiSimulation({
+        ...baseInput,
+        conversionType: 'PURCHASE',
+        postClickAttributionWindowDays: days,
+      });
+      expect(result.conversionRule.viewThroughAttributionWindowSize).toBe(7);
+    }
+  });
+
   it('rejects only an upload older than 90 days', () => {
     const onTime = evaluateCapiSimulation({ ...baseInput, uploadLagDays: 90, daysSinceTouchpoint: 10 });
     const late = evaluateCapiSimulation({ ...baseInput, uploadLagDays: 91, daysSinceTouchpoint: 10 });
@@ -84,7 +108,8 @@ describe('conversion rules and ingestion', () => {
     expect(missed.conversionRule.type).toBe('PURCHASE');
     expect(credited.status).toBe('ATTRIBUTED');
     expect(credited.conversionRule.postClickAttributionWindowSize).toBe(365);
-    expect(credited.conversionRule.viewThroughAttributionWindowSize).toBe(30);
+    expect(missed.conversionRule.viewThroughAttributionWindowSize).toBe(7);
+    expect(credited.conversionRule.viewThroughAttributionWindowSize).toBe(7);
   });
 
   it('accepts dedup and low match instead of dropping them', () => {
@@ -249,7 +274,7 @@ describe('developer app 227472654', () => {
 });
 
 describe('closed-loop plan', () => {
-  it('keeps a manual purchase on the 30-day default and a closed-loop purchase on 365', () => {
+  it('keeps a manual purchase on the API 30-day click default and a closed-loop purchase on 365', () => {
     const metrics = calculateStageMetrics(INITIAL_TARGET_ACCOUNTS, {
       mode: 'API_NATIVE',
       engagementThreshold: 4,

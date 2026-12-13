@@ -377,7 +377,7 @@ export function agentMoves(input: {
       detail: covers
         ? `The sales cycle is ${input.capi.daysSinceTouchpoint} days. A ${input.capi.postClickAttributionWindowDays}-day window accepts the deal and does not credit it.`
         : `This milestone allows ${next} days at most. A ${input.capi.daysSinceTouchpoint}-day cycle still falls outside that window.`,
-      why: 'B2B cycles often outlast the 30-day window a new conversion rule starts with. LinkedIn can accept the file and still leave the revenue uncredited.',
+      why: 'A B2B cycle often runs longer than the click window on the conversion. LinkedIn can accept the file and still leave the revenue uncredited.',
       applyLabel: covers ? `Set the window to ${next} days` : `Set the window to ${next} days`,
     });
   }

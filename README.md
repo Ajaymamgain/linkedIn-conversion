@@ -40,7 +40,7 @@ The plan opens on the **Enterprise SaaS** starting point: $45,000 a month, a $11
 5. **Audiences.** Company list, contact list, and website visitors. LinkedIn will not run or exclude a list until 300 people match. The people counts use a 70% planning estimate.
 6. **Content.** Company posts worth sponsoring.
 7. **Leads.** The same account actions, listed so a team can walk every name.
-8. **Credit.** The click cookie lasts 30 days. Saving the click ID in the CRM can keep the match for a year. The credit window starts at 30 days and you choose a longer one where LinkedIn allows it. An upload older than 90 days is not credited.
+8. **Credit.** The click cookie lasts 30 days. Saving the click ID in the CRM can keep the match for a year. Campaign Manager starts a conversion at 90 days after a click and 90 after a view. This planner starts at the API default, 30 days after a click and 7 after a view, and you can choose a longer click window where LinkedIn allows it. An upload older than 90 days is not credited.
 9. **Results.** Spend still hitting closed accounts, the return model, and competitor ads that have stayed in market.
 
 Dollar figures, match rates, and audience sizes are labeled **planning estimates**. LinkedIn rules are labeled as rules.
@@ -49,13 +49,13 @@ Dollar figures, match rates, and audience sizes are labeled **planning estimates
 
 Add `?dev=1` to the URL. That is not linked from the planner. It shows the request log, the product and tier notes for application `227472654`, and the conversion payload. **Technical JSON** on that view downloads the raw scenario. The marketer export stays a written summary.
 
-The engines, tests, and the developer specification are unchanged in substance. The longer contract is [`public/assets/aistudio/LinkedIn_ABM___Closed-Loop_Attribution_Simulator___Developer_Specification_9bd05219.md`](public/assets/aistudio/LinkedIn_ABM___Closed-Loop_Attribution_Simulator___Developer_Specification_9bd05219.md).
+The engines, tests, and the developer specification are the contract for the rules below. The longer write-up is [`public/assets/aistudio/LinkedIn_ABM___Closed-Loop_Attribution_Simulator___Developer_Specification_9bd05219.md`](public/assets/aistudio/LinkedIn_ABM___Closed-Loop_Attribution_Simulator___Developer_Specification_9bd05219.md).
 
 Rules the engines still enforce:
 
 - A list under 300 matched people, including an exclusion list, cannot run.
 - A conversion older than 90 days is rejected. A count of exactly 90 is accepted.
-- The credit window is a setting. Allowed values are 1, 7, 30, and 90 days. Some milestones, including a qualified lead and a purchase, may also use 180 and 365. This planner starts at 30.
+- The click window is a setting. Allowed values are 1, 7, 30, and 90 days. Some milestones, including a qualified lead and a purchase, may also use 180 and 365. View-through windows are 1, 7, 30, or 90. Campaign Manager defaults to 90 days after a click and 90 after a view. An unset API rule defaults to 30 and 7. This planner starts at 30.
 - A duplicate of a website-tag event is kept and counted once. A weak identifier set is kept with a low-match planning estimate.
 - Advertising edits above 5 ad accounts are refused in the developer view. Audience, lead, and conversion steps are not cut off by that cap.
 
@@ -63,6 +63,8 @@ Rules the engines still enforce:
 
 Checked against Microsoft Learn, Marketing API version **202611**:
 
+- [Conversion tracking](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/conversion-tracking)
+- [Conversion windows in Campaign Manager](https://www.linkedin.com/help/lms/answer/a426359)
 - [Conversions API](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/conversions-api?view=li-lms-2026-11)
 - [Conversions API schema](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/conversions-api-schema?view=li-lms-2026-11)
 - [Recent Marketing API changes](https://learn.microsoft.com/en-us/linkedin/marketing/integrations/recent-changes?view=li-lms-2026-11)
