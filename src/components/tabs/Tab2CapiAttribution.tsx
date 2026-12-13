@@ -323,17 +323,13 @@ export function Tab2CapiAttribution({ embedded = false }: { embedded?: boolean }
               {allowedPostClickWindows(capiInput.conversionType).map((days) => (
                 <option key={days} value={days}>
                   {`${days} days${
-                    days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS
-                      ? ' (API default)'
-                      : days === LINKEDIN_CONSTANTS.CAMPAIGN_MANAGER_POST_CLICK_WINDOW_DAYS
-                        ? ' (Campaign Manager)'
-                        : ''
+                    days === LINKEDIN_CONSTANTS.DEFAULT_POST_CLICK_WINDOW_DAYS ? ' (connector default)' : ''
                   }`}
                 </option>
               ))}
             </select>
             <p className="text-[11px] text-slate-500">
-              Campaign Manager starts at 90 days after a click and 90 after a view (LinkedIn rule). This planner starts at the API default: 30 days after a click and 7 after a view. Uploads past 90 days are rejected.
+              A rule set up through a connector or integration starts at 30 days after a click and 7 after a view; one made in Campaign Manager starts at 90 and 90 (LinkedIn rules). Uploads past 90 days are rejected.
             </p>
           </div>
 

@@ -55,8 +55,8 @@ export function ExecutiveBrief() {
       body: 'LinkedIn rule. Company lists, contact lists, website visitor lists, and exclusion lists all need 300 matched people. Below that, delivery is blocked.',
     },
     {
-      title: 'Campaign Manager starts at 90 days',
-      body: 'LinkedIn rule. Campaign Manager defaults to 90 days after a click and 90 after a view. An API rule defaults to 30 and 7 unless you set it. This planner starts at 30. A qualified lead or a purchase can also use 180 or 365.',
+      title: 'A longer window is a setting',
+      body: 'LinkedIn rule. You choose 1, 7, 30, or 90 days. A qualified lead or a purchase can also use 180 or 365. The longer window is not applied for you.',
     },
     {
       title: '90 days is the upload limit',

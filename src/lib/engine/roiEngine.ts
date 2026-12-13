@@ -267,7 +267,7 @@ export function calculateRoiAndDemandFlow(
     manualEval.status === 'REJECTED_90D_UPLOAD_LIMIT'
       ? `Rejected: Uploading CRM deals ${manualCapiInput.uploadLagDays} days late exceeds LinkedIn's 90-day limit`
       : manualEval.status === 'ACCEPTED_OUTSIDE_WINDOW'
-        ? `The manual rule is still on a ${manualEval.applicableLookbackDays}-day click window, the API default, so a day-${manualCapiInput.daysSinceTouchpoint} purchase is not credited. Campaign Manager starts at 90`
+        ? `The manual rule is still on a ${manualEval.applicableLookbackDays}-day click window, so a day-${manualCapiInput.daysSinceTouchpoint} purchase is not credited`
         : manualEval.cookieExpired
           ? 'Browser cookie expired after 30 days. Simulator estimate: work email alone matches about 25% of members. That percentage is not a LinkedIn statistic.'
           : null;

@@ -111,7 +111,7 @@ export function routeAccount(
       advice = 'Upload the deal within 90 days of when it happened. A quarterly file that slips past day 90 is rejected even when the click is still inside the credit window.';
     } else if (lane === 'outside_window') {
       reason = `The deal is on day ${capi.daysSinceTouchpoint}. The credit window is ${capi.postClickAttributionWindowDays} days, so LinkedIn keeps the upload and does not credit the ads.${waitNote}`;
-      advice = 'Lengthen the credit window if this milestone allows it, or send an earlier milestone such as a qualified lead. Campaign Manager starts at 90 days after a click. This planner starts at the API default of 30.';
+      advice = 'Lengthen the credit window if this milestone allows it, or send an earlier milestone such as a qualified lead.';
     } else {
       reason = `${account.name} closed inside the credit window and inside the 90-day upload limit, so LinkedIn can credit it.${waitNote}`;
       advice = 'Save the click ID in the CRM. The click cookie itself lasts 30 days.';
